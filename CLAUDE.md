@@ -3,6 +3,8 @@
 A tiny, phone-first web app for a family of 4 to log daily expenses. Replaces a hand-kept Google Sheet.
 Priorities: **dead simple daily use** (add an expense in ~3 taps), low maintenance, free hosting.
 
+Planning documents are kept outside this repo. If they are available in the session, follow them; never copy personal data here.
+
 ## Architecture
 
 - **Frontend**: static site on **GitHub Pages**. Vite + React + TypeScript, plain CSS (no UI kit). No router library: tab state in React state. Vite `base`: `/spendings-list/`.
@@ -54,7 +56,7 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 
 ## Frontend
 
-- **Target viewport: 360 CSS px wide**, mobile-first, tap targets >= 44px, bottom tab bar. The family uses iPhone SE (375x667), iPhone 13, Redmi Note 8 Pro and Honor 600 Smart: check UI changes at 360-393 px and on a short screen; do not add rows to the Add screen.
+- **Target viewport: 360 CSS px wide**, mobile-first, tap targets >= 44px, bottom tab bar. Check UI changes at 360, 375 (short, 375x667), 390 and 393 px; do not add rows to the Add screen.
 - **Desktop** (`@media (min-width: 960px)`, the last block of `styles.css`; `useDesktop()` in `useMediaQuery.ts` uses the same number): sidebar instead of top/bottom bars, page headings, Add as form card + side column (pending strip, this month's own expenses), List as table-like rows (same markup, `display: contents`), sheets as a right drawer, Summary and Admin in two columns. Phones are untouched by it. UI language **Bulgarian**; code, comments and identifiers in English. Currency EUR via `Intl.NumberFormat('bg-BG', ...)`.
 - Roles in the UI (`auth.ts`): `admin`, `parent` (badge "родител"), `member`; `seesFamily(role)` = admin or parent. Parents see everyone's expenses, others' rows are read-only, no Admin tab. Filters for admin/parent in List: member, month, category (multi) as compact dropdowns (`Dropdown.tsx`, panel portaled and kept on screen); Summary uses the same dropdowns for month and scope.
 - Screens: Login, Add (price, item, date, "Мой | Семеен", category chips; instant save into a "pending" strip that sends in the background), List (month, type filter, "семеен" badge, edit, delete), Summary (month, total with personal/family split, per-category bars; admin: family or one person), Admin tab (admin only): **Категории** and **Кошче**. Own-PIN change in the menu.
@@ -79,6 +81,21 @@ Same code, made-up data, no database. `vite --mode demo` (`npm run build:demo` -
 
 GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and deploys to GitHub Pages on push to `main`. Supabase URL and publishable key are in `config.ts` (no secrets, no repository variables needed).
 
+## Branches
+
+| Branch | From | Merges into | Purpose |
+| :-- | :-- | :-- | :-- |
+| `main` | — | — | Production: deployed to GitHub Pages and the family's phones. Only release and hotfix merges. |
+| `develop` | `main` | — | Integration; the base for PRs. |
+| `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
+| `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |
+| `experiment/<name>` | `develop` | never | Trying uncertain ideas; no PR. |
+
+- Never commit directly to `main` or `develop`.
+- `main` is the user's only: never push to it, open a PR into it or merge into it.
+- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
+
 ## Checks
 
 `npm run typecheck && npm run build && npm run build:demo` from `frontend/`. Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
@@ -98,7 +115,7 @@ Shared look: centered header (`docs/logo.png`, title `Разходи · <page>`,
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
 
-1. **Commit and push.** Never commit or push on your own, not even at the end of a finished task. When the work is done: show what changed, propose a commit message and ask. Commit only when the user says so in that message ("commit", "къмитни"); push only when they also say push ("commit и push"). One approval = one commit; it does not carry over to the next change. A push to `main` that touches `frontend/` deploys to the family's phones, so say that when asking. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
+1. **Commit and push.** Never commit or push on your own, not even at the end of a finished task. When the work is done: show what changed, propose a commit message and ask. Commit only when the user says so in that message ("commit", "къмитни"); push only when they also say push ("commit и push"), and only your own `feature/*`, `hotfix/*` or `experiment/*` branch. One approval = one commit; it does not carry over to the next change. A merge into `main` that touches `frontend/` deploys to the family's phones. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
 2. **When unsure.** Unclear request, two reasonable ways to do it, a product or wording decision, or something in the existing code that looks wrong → ask one short question with your recommendation first. Don't guess and don't build both. Implementation details you can decide from the code: decide, and mention them in the report.
 3. **Breaking changes.** Anything that changes what the family (or their devices) already have:
    - the database: schema, RLS policies, functions, the `monthly_totals` view (migration file + the user runs it before deploy);
