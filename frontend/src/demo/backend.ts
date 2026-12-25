@@ -3,8 +3,12 @@
 // memory: nothing is sent anywhere and a reload starts over. Keep it in step with supabase.ts.
 import { ApiError } from '../api';
 import { loadSession, type Role } from '../auth';
+import { clearAllCached } from '../cache';
 import type { AdminCategory, AdminUser, Category, Expense, SummaryData, Template, TrashExpense } from '../types';
 import { DEMO_USERS } from './users';
+
+// The data below is made again on every load, so lists cached before a reload are no longer true.
+clearAllCached();
 
 // ---- made-up data (never real names or amounts: the repo is public) ----
 
@@ -74,6 +78,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+const MIN_THIS_MONTH = 5; // live rows per person, so the demo is not empty on the 1st
+
 let nextId = 1;
 const expensesTable: Row[] = [];
 const templatesTable: TemplateRow[] = [];
@@ -86,9 +92,11 @@ const templatesTable: TemplateRow[] = [];
     const [category, description, min, max, fam] = item;
     const at = new Date(date);
     at.setHours(8 + Math.floor(rnd() * 13), Math.floor(rnd() * 60));
+    // Never later than now: what the visitor adds must come first in today's list.
+    const createdAt = new Date(Math.min(at.getTime(), today.getTime() - 60_000));
     expensesTable.push({
       id: nextId++, user, category_id: cat(category), amount: round2(amount ?? min + rnd() * (max - min)),
-      spent_on: ymd(date), description, family: family ?? fam, created_at: at.toISOString(), deleted_at: null,
+      spent_on: ymd(date), description, family: family ?? fam, created_at: createdAt.toISOString(), deleted_at: null,
     });
   };
   for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
@@ -105,8 +113,19 @@ const templatesTable: TemplateRow[] = [];
     }
     if (d.getDate() === 15) add('georgi', d, ['Кредити', 'Кредит', 450, 450, true]);
   }
-  // a few rows already in the trash
-  for (const r of expensesTable.slice(-40).filter((_, i) => i % 13 === 0)) r.deleted_at = new Date().toISOString();
+  // a few rows already in the trash, deleted two hours after they were added
+  for (const r of expensesTable.slice(-40).filter((_, i) => i % 13 === 0)) {
+    r.deleted_at = new Date(Math.min(Date.parse(r.created_at) + 2 * 3_600_000, today.getTime())).toISOString();
+  }
+  // the first days of a month: a few more, on the days that have already passed
+  const monthStart = ymd(new Date(today.getFullYear(), today.getMonth(), 1));
+  for (const [user, h] of Object.entries(HABITS)) {
+    const live = expensesTable.filter((r) => r.user === user && r.deleted_at === null && r.spent_on >= monthStart).length;
+    for (let n = live; n < MIN_THIS_MONTH; n++) {
+      const day = new Date(today.getFullYear(), today.getMonth(), 1 + Math.floor(rnd() * today.getDate()));
+      add(user, day, ITEMS[h.items[Math.floor(rnd() * h.items.length)]]);
+    }
+  }
 
   const tpl = (user: string, title: string, category: string, amount: number | null, family: boolean) =>
     templatesTable.push({

@@ -148,7 +148,7 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
       {confirmDelete && (
         <ConfirmDialog
           title="Изтриване"
-          message={`Да изтрия ли „${expense.item}“ (${formatEur(expense.price)})? Това не може да се върне.`}
+          message={`Да изтрия ли „${expense.item}“ (${formatEur(expense.price)})? После само админът може да го върне.`}
           confirmText="Изтрий"
           danger
           busy={busy}
