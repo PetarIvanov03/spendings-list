@@ -173,6 +173,8 @@ npm run screenshots  # the pictures above, from the demo
 
 Every push to `main` builds the app and the demo and publishes both to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml)). If the release has a migration, run it in the SQL Editor first.
 
+Each release gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/spendings-list/releases).
+
 </details>
 
 ## 🔁 Workflow
