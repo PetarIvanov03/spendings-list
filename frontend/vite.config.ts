@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const REAL_URL = 'https://petarivanov03.github.io/spendings-list/';
 
@@ -31,5 +31,9 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'demo' ? [demoHtml()] : [],
   // Changes on every build; the service worker is registered as sw.js?v=<id> so each
   // release installs a fresh worker and cache.
-  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
+  // __VERSION__ is the number of the release, from .github/version.mjs. Everywhere else it is "dev".
+  define: {
+    __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+    __VERSION__: JSON.stringify(loadEnv('', '.', 'VERSION').VERSION || 'dev'),
+  },
 }));

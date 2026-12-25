@@ -82,6 +82,9 @@ Same code, made-up data, no database. `vite --mode demo` (`npm run build:demo` -
 
 GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and deploys to GitHub Pages on push to `main`. Supabase URL and publishable key are in `config.ts` (no secrets, no repository variables needed).
 
+- The number of a version (`2026.12.1`) is given by `.github/version.mjs` after a merge into `main` that changes `frontend/`, with a tag and a release.
+  Nobody types it, and that file is a copy, the same in all the apps: it is not changed here. `__VERSION__` goes only into the report link; the service worker keeps `__BUILD_ID__`.
+
 ## Branches
 
 | Branch | From | Merges into | Purpose |
