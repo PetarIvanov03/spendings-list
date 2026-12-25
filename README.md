@@ -17,24 +17,34 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 
 <br />
 
+> [!NOTE]
+> **Try the demo** (made-up data, one tap to log in): **https://petarivanov03.github.io/spendings-list/demo/**. The real app is for one family and its accounts are made by the admin.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/add-dark.png" />
     <img src="docs/screenshots/add-light.png" width="250" alt="Adding an expense" />
   </picture>
-  &nbsp;
+  &nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/list-dark.png" />
     <img src="docs/screenshots/list-light.png" width="250" alt="The family's expenses for the month" />
   </picture>
-  &nbsp;
+  &nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/summary-dark.png" />
     <img src="docs/screenshots/summary-light.png" width="250" alt="Monthly summary by category" />
   </picture>
 </p>
 
-<p align="center"><sub>Screenshots from the <a href="DEMO.md">demo</a>: made-up people and amounts.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-dark.png" />
+    <img src="docs/screenshots/desktop-light.png" width="780" alt="The list on a wide screen: menu on the left, filters and a table of expenses" />
+  </picture>
+</p>
+
+<p align="center"><sub>Pictures from the <a href="DEMO.md">demo</a>: made-up people and amounts.</sub></p>
 
 ## ✨ Highlights
 
@@ -44,6 +54,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 - 🏠 **Mine or family:** every expense is "mine" (the default) or "family". Lists filter by it and reports split the total.
 - 📊 **Monthly reports:** totals by category, by person, and for the whole family.
 - 💻 **Phone and desktop:** built for 360 px phones. On a wide screen it gets a sidebar, columns and a table-like list.
+- 🎮 **Demo** at `/demo/`: the full app with made-up data and no database. Log in as the admin, a parent or a member; a reload starts over. More in [DEMO.md](DEMO.md).
 
 **Family and roles**
 - 👥 **Three roles:** members, parents and an admin. Each role sees exactly what it should ([roles](#-roles)).
@@ -56,10 +67,6 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 - 📶 **Offline-tolerant:** expenses added offline wait in a queue and go out when the connection returns.
 - ⏱️ **Auto logout** after 10 minutes of inactivity, on this device only.
 - 🎨 **Calm UI:** light and dark themes, WCAG AA contrast, motion that respects `prefers-reduced-motion`.
-
-## 🎮 Demo
-
-**[petarivanov03.github.io/spendings-list/demo](https://petarivanov03.github.io/spendings-list/demo/)** is the full app with made-up data and no database behind it. Log in with one tap as the admin, a parent or a member and try everything. A reload starts over. It also installs as its own app, with an orange DEMO icon. More in **[DEMO.md](DEMO.md)**.
 
 ## 👥 Roles
 
@@ -150,15 +157,28 @@ Set `SUPABASE_URL` (without `/rest/v1/`) and `SUPABASE_PUBLISHABLE_KEY` in [`fro
 <br />
 
 ```bash
+cd frontend
 npm run typecheck
 npm run build        # the app
 npm run build:demo   # the demo, into dist/demo
 npm run contrast     # WCAG AA check of every color pair
+npm run screenshots  # the pictures above, from the demo
 ```
 
 </details>
 
-**Deployment:** every push to `main` builds the app and the demo and publishes both to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml)).
+<details>
+<summary><b>4. Production</b></summary>
+<br />
+
+Every push to `main` builds the app and the demo and publishes both to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml)). If the release has a migration, run it in the SQL Editor first.
+
+</details>
+
+## 🔁 Workflow
+
+- **Git flow:** `feature/*` → `develop` → `main`, plus `hotfix/*` from `main` into both. `main` is what the family uses.
+- **Checks:** every pull request builds the app and the demo and checks the types and the color contrast ([`check.yml`](.github/workflows/check.yml)).
 
 ## 📚 Documentation
 
@@ -179,13 +199,18 @@ frontend/
   public/            icons, manifest, service worker
 supabase/            schema.sql and migrations
 docs/                logo and screenshots for the docs
-.github/workflows/   build and deploy to GitHub Pages
+.github/             checks and template for pull requests, deploy to GitHub Pages
 ```
 
 ## 🗺️ Roadmap
 
-- Member management inside the app (needs a privileged server-side function)
-- Smooth animations for deleting and reordering rows
+1. Member management inside the app (needs a privileged server-side function).
+2. Smooth animations for deleting and reordering rows.
+
+## ⚠️ Known limits
+
+1. New people and forgotten PINs are handled in the Supabase dashboard, not in the app.
+2. One currency (EUR) and one language (Bulgarian).
 
 <br />
 

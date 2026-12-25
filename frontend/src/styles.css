@@ -703,6 +703,16 @@ input[type='color'] {
   font-size: var(--fs-md);
 }
 
+/* A link in the menu looks like the buttons around it. */
+a.menu-item {
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* =====================================================================
    Cards, badges, states, skeletons
    ===================================================================== */

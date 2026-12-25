@@ -1,7 +1,9 @@
-# Family Expenses Tracker
+# Разходи (spendings-list)
 
 A tiny, phone-first web app for a family of 4 to log daily expenses. Replaces a hand-kept Google Sheet.
 Priorities: **dead simple daily use** (add an expense in ~3 taps), low maintenance, free hosting.
+
+Planning documents are kept outside this repo. If they are available in the session, follow them; never copy personal data here.
 
 ## Architecture
 
@@ -54,7 +56,7 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 
 ## Frontend
 
-- **Target viewport: 360 CSS px wide**, mobile-first, tap targets >= 44px, bottom tab bar. The family uses iPhone SE (375x667), iPhone 13, Redmi Note 8 Pro and Honor 600 Smart: check UI changes at 360-393 px and on a short screen; do not add rows to the Add screen.
+- **Target viewport: 360 CSS px wide**, mobile-first, tap targets >= 44px, bottom tab bar. Check UI changes at 360, 375 (short, 375x667), 390 and 393 px; do not add rows to the Add screen.
 - **Desktop** (`@media (min-width: 960px)`, the last block of `styles.css`; `useDesktop()` in `useMediaQuery.ts` uses the same number): sidebar instead of top/bottom bars, page headings, Add as form card + side column (pending strip, this month's own expenses), List as table-like rows (same markup, `display: contents`), sheets as a right drawer, Summary and Admin in two columns. Phones are untouched by it. UI language **Bulgarian**; code, comments and identifiers in English. Currency EUR via `Intl.NumberFormat('bg-BG', ...)`.
 - Roles in the UI (`auth.ts`): `admin`, `parent` (badge "родител"), `member`; `seesFamily(role)` = admin or parent. Parents see everyone's expenses, others' rows are read-only, no Admin tab. Filters for admin/parent in List: member, month, category (multi) as compact dropdowns (`Dropdown.tsx`, panel portaled and kept on screen); Summary uses the same dropdowns for month and scope.
 - Screens: Login, Add (price, item, date, "Мой | Семеен", category chips; instant save into a "pending" strip that sends in the background), List (month, type filter, "семеен" badge, edit, delete), Summary (month, total with personal/family split, per-category bars; admin: family or one person), Admin tab (admin only): **Категории** and **Кошче**. Own-PIN change in the menu.
@@ -69,36 +71,37 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 Same code, made-up data, no database. `vite --mode demo` (`npm run build:demo` -> `dist/demo`, `npm run dev:demo`) aliases `./supabase` to `src/demo/backend.ts`; `IS_DEMO` (config.ts) switches the few demo-only bits.
 
 - `demo/backend.ts` mirrors `supabase.ts`: same actions, payloads, results and error codes, and the same role rules as RLS (member own rows, parent reads all but edits own, admin all + trash + categories). **Any new action or field in `supabase.ts` goes into `demo/backend.ts` too**, or the demo breaks.
-- Data: seeded generator, about 3 months back from today, kept in memory (a reload starts over). Demo people are in `demo/users.ts` (`maria` admin, `georgi`/`elena` parents, `niki` member); any 6-digit PIN. Only made-up names and amounts: the repo is public.
+- Data: seeded generator, about 3 months back from today and at least 5 expenses per person this month, kept in memory (a reload starts over, so `demo/backend.ts` also drops the cached lists). Demo people are in `demo/users.ts` (`maria` admin, `georgi`/`elena` parents, `niki` member); any 6-digit PIN. Only made-up names and amounts: the repo is public.
 - Isolation from the real app (same origin, petarivanov03.github.io): storage prefix `spend-demo:` instead of `spend:`. The demo bundle must not contain the Supabase client: after a build, `dist/demo/assets/*.js` must not mention `supabase.co`.
 - The demo is its own PWA: `publicDir` in demo mode is `src/demo/public` (manifest with `id`/`scope`/`start_url` `/spendings-list/demo/`, orange "DEMO" icons; no `sw.js` there). `main.tsx` registers the app's `/spendings-list/sw.js` with scope `/spendings-list/demo/`; `sw.js` picks its cache prefix from the scope (`demo-` vs `spend-`) and deletes only its own old caches. Never give both the same prefix: each would wipe the other's cache on update. The root `sw.js` also skips `/demo/` requests.
 - Demo-only UI: `DemoBanner` (Login and Shell) and the one-tap role buttons on Login.
+- The demo is never offline: ask `isOnline()` / `useOnline()` (online.tsx), not `navigator.onLine`.
 - `RELEASE_NOTES.md` is only about the real app; the demo is never mentioned there.
 
 ## Deployment
 
 GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and deploys to GitHub Pages on push to `main`. Supabase URL and publishable key are in `config.ts` (no secrets, no repository variables needed).
 
-## Checks
+## Branches
 
-`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
+| Branch | From | Merges into | Purpose |
+| :-- | :-- | :-- | :-- |
+| `main` | — | — | Production: deployed to GitHub Pages and the family's phones. Only release and hotfix merges. |
+| `develop` | `main` | — | Integration; the base for PRs. |
+| `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
+| `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |
+| `experiment/<name>` | `develop` | never | Trying uncertain ideas; no PR. |
 
-## Documentation
-
-| File | Audience, language | Keep in sync when |
-| :-- | :-- | :-- |
-| `README.md` | everyone, English | features, roles, setup or structure change |
-| `DEMO.md` | demo visitors, English | demo people, behaviour or build change |
-| `RELEASE_NOTES.md` | the family, Bulgarian | every change they will notice (rule below) |
-| `CLAUDE.md` | Claude Code, English | architecture or rules change |
-
-Shared look: centered header (`docs/logo.png`, title `Разходи · <page>`, one main link), emoji `##` headings, tables for comparisons, `<details>` for long setup text, GitHub alerts (`> [!NOTE]`). Screenshots in `docs/screenshots/` come ONLY from the demo build (made-up data), in light and dark (`<picture>` with `prefers-color-scheme`). Regenerate them after visible UI changes: `npm run build && npm run build:demo`, `npx vite preview --port 8791`, then `npm run screenshots` (headless Edge/Chrome, `scripts/screenshots.mjs`).
+- Never commit directly to `main` or `develop`.
+- `main` is the user's only: never push to it, open a PR into it or merge into it.
+- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
 
 ## Ask first (always)
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
 
-1. **Commit and push.** Never commit or push on your own, not even at the end of a finished task. When the work is done: show what changed, propose a commit message and ask. Commit only when the user says so in that message ("commit", "къмитни"); push only when they also say push ("commit и push"). One approval = one commit; it does not carry over to the next change. A push to `main` that touches `frontend/` deploys to the family's phones, so say that when asking. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
+1. **Commit and push.** Never commit or push on your own, not even at the end of a finished task. When the work is done: show what changed, propose a commit message and ask. Commit only when the user says so in that message ("commit", "къмитни"); push only when they also say push ("commit и push"), and only your own `feature/*`, `hotfix/*` or `experiment/*` branch. One approval = one commit; it does not carry over to the next change. A merge into `main` that touches `frontend/` deploys to the family's phones. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
 2. **When unsure.** Unclear request, two reasonable ways to do it, a product or wording decision, or something in the existing code that looks wrong → ask one short question with your recommendation first. Don't guess and don't build both. Implementation details you can decide from the code: decide, and mention them in the report.
 3. **Breaking changes.** Anything that changes what the family (or their devices) already have:
    - the database: schema, RLS policies, functions, the `monthly_totals` view (migration file + the user runs it before deploy);
@@ -109,14 +112,26 @@ Three things are the user's call, never yours. Ask, wait for the answer, then ac
 
 Before editing, check `git status`: leave the user's own uncommitted work alone and never revert it.
 
+## Checks
+
+`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. GitHub runs them on every pull request, with `npm run contrast` (`.github/workflows/check.yml`). Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
+
+## Documentation
+
+| File | For | Keep in sync when |
+| :-- | :-- | :-- |
+| `README.md` | everyone, English | features, roles, setup or structure change |
+| `DEMO.md` | demo visitors, English | demo people, behaviour or build change |
+| `RELEASE_NOTES.md` | the family, Bulgarian | every change they will notice |
+| `CLAUDE.md` | Claude Code, English | architecture or rules change |
+
+- `RELEASE_NOTES.md`: for every change the family will notice, add an entry right under the header (newest first, `## 📅 <date>`): Bulgarian, dated, a few plain sentences per feature, written for the family (no technical words); it is sent to them as a message with the app link. Each entry ends with a "За Viber" code block ready to paste: Viber formatting only (`*bold*`, `_italic_`), emoji for structure, the app link as the last line (it makes the link preview from the `og:` tags in `index.html`).
+- The README has the same look in all the user's apps: centred header (icon, name, one bold line, badges), a note with the link to try it, pictures, then ✨ 🧱 🚀 🔁 📚 📁 🗺️ ⚠️ in this order; long text goes into `<details>`. `DEMO.md` and `RELEASE_NOTES.md` have the same header, with the title `Разходи · <page>` and one main link.
+- Pictures in `docs/screenshots/` come ONLY from the demo build (made-up data), in light and dark (`<picture>` with `prefers-color-scheme`), up to 200 KB each. Make them again after visible UI changes: `npm run build && npm run build:demo`, `npx vite preview --port 8791`, then `npm run screenshots` (headless Edge/Chrome, `scripts/screenshots.mjs`).
+
 ## Working with the user
 
 - Reply in the user's language (Bulgarian), short; code, comments, commits and docs in English (except `RELEASE_NOTES.md`).
 - Plan as a task list, then do it. Report honestly: what changed, what was verified and how, what was NOT verified (e.g. no real account, not tested on a real phone).
 - No real data anywhere in the repo or in screenshots: data exports stay git-ignored and are deleted when done.
-
-## Rules for Claude Code
-
-For every change the family will notice, add an entry to `RELEASE_NOTES.md`, right under the header (newest first, `## 📅 <date>`): Bulgarian, dated, a few plain sentences per feature, written for the family (no technical words); it is sent to them as a message with the app link. Each entry ends with a "За Viber" code block ready to paste: Viber formatting only (`*bold*`, `_italic_`), emoji for structure, the app link as the last line (it makes the link preview from the `og:` tags in `index.html`).
-
-Keep the code small and readable, no speculative features, no extra dependencies without asking, ask before changing the database schema, and never put a secret key in the repo.
+- Keep the code small and readable, no speculative features, no extra dependencies without asking, ask before changing the database schema, and never put a secret key in the repo.

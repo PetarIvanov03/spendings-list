@@ -3,7 +3,7 @@ import { useRetrying } from './api';
 import type { Session } from './auth';
 import { Sheet } from './components';
 import { markAction } from './debug';
-import { IconChart, IconGear, IconKey, IconList, IconLogout, IconMore, IconPlus, IconWifiOff, LogoMark } from './icons';
+import { IconChart, IconGear, IconKey, IconList, IconLogout, IconMore, IconPlus, IconReport, IconWifiOff, LogoMark } from './icons';
 import { useOnline } from './online';
 import { AddScreen } from './AddScreen';
 import { AdminScreen } from './AdminScreen';
@@ -11,6 +11,7 @@ import { ChangePinSheet } from './ChangePin';
 import { IS_DEMO } from './config';
 import { DemoBanner } from './Login';
 import { ListScreen } from './ListScreen';
+import { reportUrl } from './report';
 import { SummaryScreen } from './SummaryScreen';
 
 type Tab = 'add' | 'list' | 'summary' | 'admin';
@@ -154,6 +155,9 @@ export function Shell({ user, onLogout, onPinChanged }: {
             <button className="menu-item" onClick={() => { setMenuOpen(false); setPinOpen(true); }}>
               <IconKey /> Смяна на ПИН
             </button>
+            <a className="menu-item" href={reportUrl(TITLES[tab])} target="_blank" rel="noopener">
+              <IconReport /> Докладвай проблем
+            </a>
             <button className="menu-item" onClick={onLogout}>
               <IconLogout /> Изход
             </button>
