@@ -160,6 +160,11 @@ npm run contrast     # WCAG AA check of every color pair
 
 **Deployment:** every push to `main` builds the app and the demo and publishes both to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml)).
 
+## 🔁 Workflow
+
+- **Git flow:** `feature/*` → `develop` → `main`, plus `hotfix/*` from `main` into both. `main` is what the family uses.
+- **Checks:** every pull request builds the app and the demo and checks the types and the color contrast ([`check.yml`](.github/workflows/check.yml)).
+
 ## 📚 Documentation
 
 | File | For | What is in it |
@@ -179,7 +184,7 @@ frontend/
   public/            icons, manifest, service worker
 supabase/            schema.sql and migrations
 docs/                logo and screenshots for the docs
-.github/workflows/   build and deploy to GitHub Pages
+.github/             checks and template for pull requests, deploy to GitHub Pages
 ```
 
 ## 🗺️ Roadmap

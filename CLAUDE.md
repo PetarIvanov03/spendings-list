@@ -98,7 +98,7 @@ GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and 
 
 ## Checks
 
-`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
+`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. GitHub runs them on every pull request, with `npm run contrast` (`.github/workflows/check.yml`). Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
 
 ## Documentation
 
