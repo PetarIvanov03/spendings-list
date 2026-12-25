@@ -8,6 +8,7 @@ import { markAction } from './debug';
 import { currentMonth, dayLabel, formatEur, monthLabel, parsePrice, priceToInput, sumPrices, todayLocal } from './format';
 import { IconAlert, IconCalendar, IconCheck } from './icons';
 import { errorText } from './messages';
+import { isOnline } from './online';
 import { loadPending, savePending, type PendingExpense } from './pending';
 import { store } from './storage';
 import { TemplatesSheet } from './Templates';
@@ -149,7 +150,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   // with the same client_id; only when that is exhausted does the item stay in the strip.
   const send = useCallback(async (p: PendingExpense) => {
     if (sending.current.has(p.rid)) return;
-    if (!navigator.onLine) {
+    if (!isOnline()) {
       patch(p.rid, { status: 'failed', error: 'Няма връзка. Ще опитам пак, когато се върне.' });
       return;
     }
