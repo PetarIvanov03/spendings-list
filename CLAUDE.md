@@ -1,4 +1,4 @@
-# Family Expenses Tracker
+# Разходи (spendings-list)
 
 A tiny, phone-first web app for a family of 4 to log daily expenses. Replaces a hand-kept Google Sheet.
 Priorities: **dead simple daily use** (add an expense in ~3 taps), low maintenance, free hosting.
@@ -97,21 +97,6 @@ GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and 
 - Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
 - Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
 
-## Checks
-
-`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. GitHub runs them on every pull request, with `npm run contrast` (`.github/workflows/check.yml`). Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
-
-## Documentation
-
-| File | Audience, language | Keep in sync when |
-| :-- | :-- | :-- |
-| `README.md` | everyone, English | features, roles, setup or structure change |
-| `DEMO.md` | demo visitors, English | demo people, behaviour or build change |
-| `RELEASE_NOTES.md` | the family, Bulgarian | every change they will notice (rule below) |
-| `CLAUDE.md` | Claude Code, English | architecture or rules change |
-
-Shared look: centered header (`docs/logo.png`, title `Разходи · <page>`, one main link), emoji `##` headings, tables for comparisons, `<details>` for long setup text, GitHub alerts (`> [!NOTE]`). Screenshots in `docs/screenshots/` come ONLY from the demo build (made-up data), in light and dark (`<picture>` with `prefers-color-scheme`). Regenerate them after visible UI changes: `npm run build && npm run build:demo`, `npx vite preview --port 8791`, then `npm run screenshots` (headless Edge/Chrome, `scripts/screenshots.mjs`).
-
 ## Ask first (always)
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
@@ -127,14 +112,26 @@ Three things are the user's call, never yours. Ask, wait for the answer, then ac
 
 Before editing, check `git status`: leave the user's own uncommitted work alone and never revert it.
 
+## Checks
+
+`npm run typecheck && npm run build && npm run build:demo` from `frontend/`. GitHub runs them on every pull request, with `npm run contrast` (`.github/workflows/check.yml`). Manual checks need real accounts: log in as a member and as the admin, add/edit/delete, trash restore and purge, offline add then reconnect (exactly one row), and try `supabase.from('categories').update(...)` as a member (RLS must change nothing).
+
+## Documentation
+
+| File | For | Keep in sync when |
+| :-- | :-- | :-- |
+| `README.md` | everyone, English | features, roles, setup or structure change |
+| `DEMO.md` | demo visitors, English | demo people, behaviour or build change |
+| `RELEASE_NOTES.md` | the family, Bulgarian | every change they will notice |
+| `CLAUDE.md` | Claude Code, English | architecture or rules change |
+
+- `RELEASE_NOTES.md`: for every change the family will notice, add an entry right under the header (newest first, `## 📅 <date>`): Bulgarian, dated, a few plain sentences per feature, written for the family (no technical words); it is sent to them as a message with the app link. Each entry ends with a "За Viber" code block ready to paste: Viber formatting only (`*bold*`, `_italic_`), emoji for structure, the app link as the last line (it makes the link preview from the `og:` tags in `index.html`).
+- The README has the same look in all the user's apps: centred header (icon, name, one bold line, badges), a note with the link to try it, pictures, then ✨ 🧱 🚀 🔁 📚 📁 🗺️ ⚠️ in this order; long text goes into `<details>`. `DEMO.md` and `RELEASE_NOTES.md` have the same header, with the title `Разходи · <page>` and one main link.
+- Pictures in `docs/screenshots/` come ONLY from the demo build (made-up data), in light and dark (`<picture>` with `prefers-color-scheme`), up to 200 KB each. Make them again after visible UI changes: `npm run build && npm run build:demo`, `npx vite preview --port 8791`, then `npm run screenshots` (headless Edge/Chrome, `scripts/screenshots.mjs`).
+
 ## Working with the user
 
 - Reply in the user's language (Bulgarian), short; code, comments, commits and docs in English (except `RELEASE_NOTES.md`).
 - Plan as a task list, then do it. Report honestly: what changed, what was verified and how, what was NOT verified (e.g. no real account, not tested on a real phone).
 - No real data anywhere in the repo or in screenshots: data exports stay git-ignored and are deleted when done.
-
-## Rules for Claude Code
-
-For every change the family will notice, add an entry to `RELEASE_NOTES.md`, right under the header (newest first, `## 📅 <date>`): Bulgarian, dated, a few plain sentences per feature, written for the family (no technical words); it is sent to them as a message with the app link. Each entry ends with a "За Viber" code block ready to paste: Viber formatting only (`*bold*`, `_italic_`), emoji for structure, the app link as the last line (it makes the link preview from the `og:` tags in `index.html`).
-
-Keep the code small and readable, no speculative features, no extra dependencies without asking, ask before changing the database schema, and never put a secret key in the repo.
+- Keep the code small and readable, no speculative features, no extra dependencies without asking, ask before changing the database schema, and never put a secret key in the repo.
