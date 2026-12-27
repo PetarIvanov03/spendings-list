@@ -97,14 +97,15 @@ GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and 
 
 - Never commit directly to `main` or `develop`.
 - `main` is the user's only: never push to it, open a PR into it or merge into it.
-- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Open PRs only into `develop`, and only after the user has said yes. The user reviews and merges.
 - Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
+- `.claude/hooks/guard.mjs` asks or refuses before a risky git command; it is a shared copy, not changed here.
 
 ## Ask first (always)
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
 
-1. **Commit and push.** Never commit or push on your own, not even at the end of a finished task. When the work is done: show what changed, propose a commit message and ask. Commit only when the user says so in that message ("commit", "къмитни"); push only when they also say push ("commit и push"), and only your own `feature/*`, `hotfix/*` or `experiment/*` branch. One approval = one commit; it does not carry over to the next change. A merge into `main` that touches `frontend/` deploys to the family's phones. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
+1. **What goes into `develop`.** On your own `feature/*` branch commit and push without asking, once the checks pass. Before opening the PR into `develop`: show what changed, what was and was not checked, and ask. On any other branch ask before each commit and push. A merge into `main` that touches `frontend/` deploys to the family's phones. If a migration must run in Supabase first, say so and wait until the user confirms it ran.
 2. **When unsure.** Unclear request, two reasonable ways to do it, a product or wording decision, or something in the existing code that looks wrong → ask one short question with your recommendation first. Don't guess and don't build both. Implementation details you can decide from the code: decide, and mention them in the report.
 3. **Breaking changes.** Anything that changes what the family (or their devices) already have:
    - the database: schema, RLS policies, functions, the `monthly_totals` view (migration file + the user runs it before deploy);
