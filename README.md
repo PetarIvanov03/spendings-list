@@ -190,6 +190,7 @@ Each release gets a number by itself, `2026.12.1`, with a page under [Releases](
 | [DEMO.md](DEMO.md) | visitors | The demo: who to log in as, what to try, how it is built |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | the family | What's new, in Bulgarian, with a ready-to-paste Viber message |
 | [CLAUDE.md](CLAUDE.md) | AI-assisted development | Architecture, rules and conventions in detail |
+| [SECURITY.md](SECURITY.md) | everyone | How to report a weakness |
 | [supabase/](supabase/) | setup | The schema and the migrations |
 
 ## 📁 Project structure
