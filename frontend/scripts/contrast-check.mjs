@@ -1,5 +1,5 @@
 // WCAG AA contrast check of the design tokens (light and dark) and of the text color the app
-// picks on every category chip color. No dependencies: `npm run contrast`. Exits 1 on a failure.
+// picks on every category chip color, then the same for the new look in each of its main colours. No dependencies: `npm run contrast`. Exits 1 on a failure.
 import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -11,7 +11,7 @@ const parseTokens = (block) => {
   return out;
 };
 const light = parseTokens(css.match(/:root \{([\s\S]*?)\n\}/)[1]);
-const dark = { ...light, ...parseTokens(css.match(/prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\n  \}/)[1]) };
+const dark = { ...light, ...parseTokens(css.match(/:root\[data-theme='dark'\] \{([\s\S]*?)\n\}/)[1]) };
 
 const lin = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 function luminance(hex) {
@@ -64,6 +64,38 @@ const row = (theme, a, b, min, what, got) => {
 for (const [name, tokens] of [['light', light], ['dark', dark]]) {
   for (const [a, b, min, what] of PAIRS) row(name, a, b, min, what, ratio(tokens[a], tokens[b]));
 }
+
+// The new look (look-new.css): every main colour in both themes, and the text on a chosen category.
+// Outlines are pastel on purpose (the text names the category), so they are only listed.
+const look = read('../src/look-new.css');
+const rule = (selector) => {
+  const at = look.indexOf(`${selector} {`);
+  return at < 0 ? {} : parseTokens(look.slice(at, look.indexOf('}', at)));
+};
+const NEW_PAIRS = [
+  ...PAIRS,
+  ['family', 'family-soft', 4.5, 'chosen "family" segment'],
+  ['family', 'surface-1', 4.5, '"family" in lists'],
+  ['surface-1', 'success', 4.5, 'save button, saved'],
+];
+let thinnest = 99;
+for (const [theme, base, prefix] of [['light', light, "[data-look='new']"], ['dark', dark, "[data-look='new'][data-theme='dark']"]]) {
+  for (const color of ['soft', 'graphite', 'green']) {
+    const own = rule(`\n${prefix}[data-color='${color}']`);
+    if (!own.accent) { failures++; console.log(`FAIL  no main colour ${color} in ${theme}`); continue; }
+    // a colour may have its own --family in a second rule with the same selector
+    const second = look.indexOf(`${prefix}[data-color='${color}'] { --family:`);
+    const family = second < 0 ? {} : parseTokens(look.slice(second, look.indexOf('}', second)));
+    const tokens = { ...base, family: base.success, 'family-soft': base['success-soft'], ...own, ...family };
+    for (const [a, b, min, what] of NEW_PAIRS) row(`${theme[0]}.${color.slice(0, 3)}`, a, b, min, what, ratio(tokens[a], tokens[b]));
+  }
+  for (let i = 0; i < 10; i++) {
+    const hue = rule(`\n${theme === 'dark' ? "[data-theme='dark'] " : ''}.hue-${i}`);
+    row(theme, 'text', `hue-${i} fill`, 4.5, 'text on a chosen category', ratio(base.text, hue['cat-fill']));
+    thinnest = Math.min(thinnest, ratio(hue['cat-line'], base['surface-0']));
+  }
+}
+console.log(`NOTE  weakest category outline on the page: ${thinnest.toFixed(2)}`);
 
 // Category chips: the app picks the text color per chip color (format.ts textColorFor; keep in sync).
 const chipText = (hex) => {

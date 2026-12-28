@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconClose, IconInbox } from './icons';
-import { currentMonth, monthLabel, NEUTRAL_COLOR, shiftMonth, textColorFor } from './format';
+import { currentMonth, hueClass, monthLabel, NEUTRAL_COLOR, pastelVars, shiftMonth } from './format';
 import type { Category } from './types';
 
 export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m: string) => void }) {
@@ -154,7 +154,7 @@ export function Loading({ variant = 'rows' }: { variant?: 'rows' | 'summary' | '
     return (
       <div className="chips grid" role="status" aria-label="Зареждане">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="skeleton" style={{ height: 52, borderRadius: 16 }} />
+          <div key={i} className="skeleton chip-skeleton" />
         ))}
       </div>
     );
@@ -250,7 +250,7 @@ export function ChipRow({ items, value, onChange, label, segmented = false }: {
 // "Мой | Семеен": who an expense is for. Only a label: who can see the expense does not change.
 export function FamilySwitch({ family, onChange }: { family: boolean; onChange: (family: boolean) => void }) {
   return (
-    <div className="segmented scope" role="radiogroup" aria-label="За кого е разходът">
+    <div className={family ? 'segmented scope fam' : 'segmented scope'} role="radiogroup" aria-label="За кого е разходът">
       {[false, true].map((v) => (
         <button
           key={String(v)}
@@ -268,7 +268,8 @@ export function FamilySwitch({ family, onChange }: { family: boolean; onChange: 
 }
 
 // Colored category chips, one tap to select. The categories passed in are the options.
-// The selected one has a check mark, a heavier weight and a ring: not color alone.
+// The selected one has a check mark, a heavier weight and a ring (new look: a twice as thick
+// outline and a bigger button): not color alone.
 export function CategoryChips({ categories, selected, onSelect, labelledBy, grid = false }: {
   categories: Category[];
   selected: string | null;
@@ -286,8 +287,8 @@ export function CategoryChips({ categories, selected, onSelect, labelledBy, grid
             type="button"
             role="radio"
             aria-checked={on}
-            className={on ? 'chip selected' : 'chip'}
-            style={{ background: c.color, color: textColorFor(c.color) }}
+            className={`chip ${hueClass(c.color)}${on ? ' selected' : ''}`}
+            style={pastelVars(c.color)}
             onClick={() => onSelect(c.name)}
           >
             {on && <IconCheck size={18} />}
@@ -301,9 +302,8 @@ export function CategoryChips({ categories, selected, onSelect, labelledBy, grid
 
 // Small colored tag with the category name (neutral when the category is not active).
 export function CategoryTag({ name, colors }: { name: string; colors: Map<string, string> }) {
-  const bg = colors.get(name) ?? NEUTRAL_COLOR;
   return (
-    <span className="tag" style={{ background: bg, color: textColorFor(bg) }}>
+    <span className="tag" style={pastelVars(colors.get(name) ?? NEUTRAL_COLOR)}>
       {name}
     </span>
   );

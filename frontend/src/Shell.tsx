@@ -1,9 +1,9 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type CSSProperties, type ReactElement } from 'react';
 import { useRetrying } from './api';
 import type { Session } from './auth';
 import { Sheet } from './components';
 import { markAction } from './debug';
-import { IconChart, IconGear, IconKey, IconList, IconLogout, IconMore, IconPlus, IconReport, IconWifiOff, LogoMark } from './icons';
+import { IconChart, IconGear, IconKey, IconList, IconLogout, IconMore, IconPlus, IconReport, IconSliders, IconWifiOff, LogoMark } from './icons';
 import { useOnline } from './online';
 import { AddScreen } from './AddScreen';
 import { AdminScreen } from './AdminScreen';
@@ -12,6 +12,7 @@ import { IS_DEMO } from './config';
 import { DemoBanner } from './Login';
 import { ListScreen } from './ListScreen';
 import { reportUrl } from './report';
+import { SettingsSheet } from './Settings';
 import { SummaryScreen } from './SummaryScreen';
 
 type Tab = 'add' | 'list' | 'summary' | 'admin';
@@ -41,7 +42,9 @@ export function Shell({ user, onLogout, onPinChanged }: {
   onPinChanged: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('add');
+  const [fromLeft, setFromLeft] = useState(false); // new look: the side the next screen slides in from
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const online = useOnline();
   const retrying = useRetrying();
@@ -56,6 +59,7 @@ export function Shell({ user, onLogout, onPinChanged }: {
 
   function open(t: Tab) {
     markAction(`tab:${t}`);
+    setFromLeft(tabs.findIndex((x) => x.id === t) < tabs.findIndex((x) => x.id === tab));
     setTab(t);
   }
 
@@ -91,6 +95,9 @@ export function Shell({ user, onLogout, onPinChanged }: {
             <span className="who">{user.name}</span>
             {badge}
           </div>
+          <button className="side-link" onClick={() => setSettingsOpen(true)}>
+            <IconSliders size={20} /> Настройки
+          </button>
           <button className="side-link" onClick={() => setPinOpen(true)}>
             <IconKey size={20} /> Смяна на ПИН
           </button>
@@ -124,7 +131,7 @@ export function Shell({ user, onLogout, onPinChanged }: {
           </button>
         </header>
 
-        <main className="content">
+        <main className={fromLeft ? 'content from-left' : 'content'}>
           <h1 className="page-title">{TITLES[tab]}</h1>
           <div hidden={tab !== 'add'}>
             <AddScreen user={user} active={tab === 'add'} onShowList={() => open('list')} />
@@ -135,6 +142,7 @@ export function Shell({ user, onLogout, onPinChanged }: {
         </main>
 
         <nav className="tabbar" aria-label="Основна навигация">
+          <span className="tab-pill" aria-hidden="true" style={{ '--n': tabs.length, '--i': tabs.findIndex((t) => t.id === tab) } as CSSProperties} />
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -152,6 +160,9 @@ export function Shell({ user, onLogout, onPinChanged }: {
       {menuOpen && (
         <Sheet title={user.name} onClose={() => setMenuOpen(false)}>
           <div className="menu-list">
+            <button className="menu-item" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
+              <IconSliders /> Настройки
+            </button>
             <button className="menu-item" onClick={() => { setMenuOpen(false); setPinOpen(true); }}>
               <IconKey /> Смяна на ПИН
             </button>
@@ -164,6 +175,7 @@ export function Shell({ user, onLogout, onPinChanged }: {
           </div>
         </Sheet>
       )}
+      {settingsOpen && <SettingsSheet user={user.name} onClose={() => setSettingsOpen(false)} />}
       {pinOpen && <ChangePinSheet user={user} onClose={() => setPinOpen(false)} onChanged={onPinChanged} />}
     </div>
   );

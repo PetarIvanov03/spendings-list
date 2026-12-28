@@ -1,0 +1,549 @@
+/* =====================================================================
+   The new look. styles.css holds everything and is, on its own, the look until 2026.12.3.
+   This file only changes it under <html data-look="new"> (look.ts). When nobody uses the
+   old look any more, move these rules into styles.css and drop the attribute.
+   Colors are checked by `npm run contrast`.
+   ===================================================================== */
+[data-look='new'] {
+  /* about 1px bigger; the amounts, the month total and the save button keep their size */
+  --fs-xs: 13px;
+  --fs-sm: 15px;
+  --fs-md: 17px;
+  --fs-lg: 19px;
+  --fs-xl: 23px;
+
+  --spring: cubic-bezier(0.34, 1.35, 0.5, 1); /* a very small overshoot, for markers that slide */
+  --glow-strength: 0.27;
+  --accent-line: #a4b3da; /* outline of a chosen segment */
+  --family-line: #7cc497;
+}
+
+/* Main colour, chosen in the settings. Soft blue is the default. */
+[data-look='new'][data-color='soft'] { --accent: #4766b8; --accent-hover: #3a559d; --accent-soft: #e5eaf7; --on-accent: #ffffff; --accent-line: #96a8d8; }
+[data-look='new'][data-color='graphite'] { --accent: #2f3542; --accent-hover: #1f242e; --accent-soft: #e0e3ea; --on-accent: #ffffff; --accent-line: #888c96; }
+[data-look='new'][data-color='green'] { --accent: #1d6b4f; --accent-hover: #15533d; --accent-soft: #dbeee5; --on-accent: #ffffff; --accent-line: #7cad9a; }
+[data-look='new'][data-theme='dark'] { --glow-strength: 0.36; --family-line: #4f9d6d; }
+[data-look='new'][data-theme='dark'][data-color='soft'] { --accent: #a9bdee; --accent-hover: #c0cff4; --accent-soft: #262f48; --on-accent: #0d1426; --accent-line: #68769b; }
+[data-look='new'][data-theme='dark'][data-color='graphite'] { --accent: #dfe3eb; --accent-hover: #f2f4f8; --accent-soft: #2d333e; --on-accent: #14171f; --accent-line: #868b95; }
+[data-look='new'][data-theme='dark'][data-color='green'] { --accent: #84d1b0; --accent-hover: #a3dfc6; --accent-soft: #17332a; --on-accent: #07201a; --accent-line: #4e826d; }
+
+/* "Семеен" is green; with the green main colour it is blue, so that it differs from "Мой". */
+[data-look='new'][data-color='green'] { --family: #2456d6; --family-soft: #e2eafd; --family-line: #8fb0f5; }
+[data-look='new'][data-theme='dark'][data-color='green'] { --family: #b4caff; --family-soft: #1d2a4d; --family-line: #6f8fdc; }
+
+/* Category colours, by the place of the category's color in the palette (format.ts hueClass):
+   outline / stripe / bar, fill of the chosen one, glow behind the amount. */
+.hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-glow: #49bd6c; } /* green */
+.hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-glow: #32afe6; } /* blue */
+.hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-glow: #e2bb3a; } /* yellow */
+.hue-3 { --cat-line: #e07876; --cat-fill: #ffe4e2; --cat-glow: #ef787b; } /* red */
+.hue-4 { --cat-line: #ac86dd; --cat-fill: #f0e6ff; --cat-glow: #b88bef; } /* purple */
+.hue-5 { --cat-line: #d88445; --cat-fill: #ffe6d6; --cat-glow: #e18c3a; } /* orange */
+.hue-6 { --cat-line: #04b2ac; --cat-fill: #cff4f1; --cat-glow: #2eb8b3; } /* teal */
+.hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-glow: #e679af; } /* pink */
+.hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-glow: #a0a6b1; } /* grey */
+.hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-glow: #879cff; } /* indigo */
+[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-glow: #1f9344; }
+[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-glow: #0885bd; }
+[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-glow: #b99212; }
+[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-glow: #c64e53; }
+[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-glow: #8f61c6; }
+[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-glow: #b76312; }
+[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-glow: #048e8b; }
+[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-glow: #bc4f87; }
+[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-glow: #767d89; }
+[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-glow: #5e73d7; }
+
+/* ---- buttons ---- */
+[data-look='new'] button {
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+[data-look='new'] button:active:not(:disabled) {
+  transition-duration: 80ms; /* the press answers at once, the release is soft */
+}
+
+[data-look='new'] .save {
+  position: relative;
+  overflow: hidden;
+  font-size: 18px;
+}
+
+[data-look='new'] .save-label,
+[data-look='new'] .save-done {
+  display: block;
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+
+[data-look='new'] .save-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  opacity: 0;
+  transform: translateY(60%);
+}
+
+[data-look='new'] .save.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--surface-1);
+}
+
+[data-look='new'] .save.done .save-label {
+  opacity: 0;
+  transform: translateY(-60%);
+}
+
+[data-look='new'] .save.done .save-done {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- tab bar: one marker that slides ---- */
+[data-look='new'] .tab-pill {
+  position: absolute;
+  top: calc((var(--tabbar-h) - 52px) / 2);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(100% / var(--n));
+  height: 30px;
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--dur-slow) var(--spring);
+}
+
+[data-look='new'] .tab-pill::before {
+  content: '';
+  width: 56px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+}
+
+[data-look='new'] .tab {
+  position: relative;
+}
+
+[data-look='new'] .tab.on .tab-icon {
+  background: transparent;
+}
+
+/* a screen comes from the side of its tab; opacity and transform only, and nothing is kept after */
+[data-look='new'] .content .page {
+  animation: screen-side var(--dur-slow) var(--ease-out) backwards;
+}
+
+[data-look='new'] .content.from-left .page {
+  --from: -18px;
+}
+
+@keyframes screen-side {
+  from { opacity: 0; transform: translateX(var(--from, 18px)); }
+}
+
+/* ---- one field for amount and "what"; the month total uses the same field ---- */
+@property --cat-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7ba6de;
+}
+
+[data-look='new'] .entry,
+[data-look='new'] .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+
+[data-look='new'] .hero,
+[data-look='new'] .entry:not([class*='hue-']) {
+  --cat-glow: var(--accent);
+}
+
+[data-look='new'] .entry::before,
+[data-look='new'] .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--glow-strength);
+  background: radial-gradient(150% 150% at 50% 125%, var(--cat-glow) 0, 40%, transparent 96%);
+  transition: --cat-glow 450ms var(--ease-out);
+}
+
+[data-look='new'] .entry {
+  margin: var(--sp-2) 0 var(--sp-3);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+[data-look='new'] .entry:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+[data-look='new'] .entry .amount-field {
+  justify-content: center;
+  margin: 0;
+  border: 0;
+}
+
+[data-look='new'] .entry .amount-field input {
+  min-height: 84px;
+  text-align: center;
+}
+
+[data-look='new'] .entry .amount-currency {
+  margin-left: -10px; /* the field is wider than the digits in it */
+}
+
+[data-look='new'] .entry .entry-what {
+  width: calc(100% - 2 * var(--sp-4));
+  margin: 0 var(--sp-4);
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+
+[data-look='new'] .entry .entry-what:focus-visible {
+  outline: none; /* the whole field shows the focus */
+}
+
+[data-look='new'] .entry .entry-what::placeholder {
+  color: var(--text-2);
+}
+
+/* ---- "Мой | Семеен": one marker that slides and changes colour ---- */
+[data-look='new'] .scope {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+
+[data-look='new'] .scope::before {
+  content: '';
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.75px var(--accent-line);
+  transition: transform var(--dur-slow) var(--spring), background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+[data-look='new'] .scope.fam::before {
+  transform: translateX(100%);
+  background: var(--family-soft);
+  box-shadow: inset 0 0 0 1.75px var(--family-line);
+}
+
+[data-look='new'] .scope .filter-chip {
+  position: relative;
+}
+
+[data-look='new'] .scope .filter-chip.on {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+
+[data-look='new'] .scope.fam .filter-chip.on {
+  color: var(--family);
+}
+
+/* ---- categories: outline in their colour; the chosen one twice as thick, bigger, filled ---- */
+[data-look='new'] .chip {
+  min-height: 56px;
+  padding: var(--sp-1) 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  box-shadow: inset 0 0 0 1.75px var(--cat-line); /* a shadow: a thicker one never moves the text */
+  transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+[data-look='new'] .chip.selected {
+  z-index: 1;
+  background: var(--cat-fill);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 3.5px var(--cat-line);
+  transform: scale(1.045);
+}
+
+[data-look='new'] .chip:active:not(:disabled) {
+  opacity: 1;
+  transform: scale(0.96);
+}
+
+[data-look='new'] .chip svg {
+  display: none;
+}
+
+[data-look='new'] .chip-skeleton {
+  height: 56px;
+}
+
+[data-look='new'] .cat-chip {
+  border: 1.75px solid var(--cat-line);
+  background: transparent;
+  color: var(--text);
+}
+
+/* ---- list ---- */
+[data-look='new'] .row {
+  gap: var(--sp-3);
+  justify-content: flex-start;
+}
+
+[data-look='new'] .row:active:not(:disabled) {
+  opacity: 1;
+  transform: none;
+}
+
+[data-look='new'] .row-dot {
+  display: block;
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--cat-line);
+}
+
+[data-look='new'] .row-main {
+  flex: 1;
+  gap: 2px;
+}
+
+/* one running line of text; the dots end a line, never start one */
+[data-look='new'] .row-meta {
+  display: block;
+}
+
+[data-look='new'] .row-meta > * {
+  display: inline;
+}
+
+[data-look='new'] .row-meta > *:not(:last-child)::after {
+  content: ' · ';
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+[data-look='new'] .tag {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+[data-look='new'] .row-meta .badge-family {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+/* the total of a day with one expense only repeats it */
+[data-look='new'] .day.single .day-head span:last-child {
+  visibility: hidden;
+}
+
+/* edit and delete open under the row */
+.row-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out);
+}
+
+.row-more > div {
+  display: flex;
+  gap: var(--sp-2);
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--sp-4);
+  visibility: hidden;
+  transition: visibility var(--dur-slow);
+}
+
+.row-more.open {
+  grid-template-rows: 1fr;
+}
+
+.row-more.open > div {
+  visibility: visible;
+}
+
+.row-more button {
+  flex: 1;
+  min-height: 44px;
+  margin: 2px 0 var(--sp-3);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+
+.row-more .row-delete {
+  color: var(--danger);
+}
+
+[data-look='new'] .rows > li.fresh {
+  animation: fresh-in 1400ms var(--ease-out) backwards;
+}
+
+@keyframes fresh-in {
+  0% { opacity: 0; transform: translateY(-10px); background: var(--accent-soft); }
+  30% { opacity: 1; transform: none; background: var(--accent-soft); }
+}
+
+/* ---- summary ---- */
+.month-nav {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+}
+
+.month-nav .icon-btn {
+  width: 48px;
+  height: 48px;
+}
+
+.month-nav .dd-trigger,
+.month-nav .dd-trigger.active {
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.month-nav .dd-text {
+  flex: none;
+}
+
+[data-look='new'] .bar-amount .muted {
+  font-size: 14px;
+}
+
+[data-look='new'] .bar-fill {
+  box-shadow: none;
+  transition: width 550ms var(--ease-out);
+}
+
+[data-look='new'] .bar-fill[class*='hue-'] {
+  background: var(--cat-line);
+}
+
+.held {
+  opacity: 0.55;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* ---- settings ---- */
+.set-colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.set-colors button {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 2px 10px;
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-sm);
+}
+
+.set-colors button[aria-checked='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.set-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.set-dot svg {
+  transform: scale(0);
+  transition: transform var(--dur-slow) var(--spring, ease-out);
+}
+
+button[aria-checked='true'] > .set-dot svg {
+  transform: none;
+}
+
+/* the colour each dot stands for: the same values as the main colours above */
+.set-dot-soft { background: #4766b8; color: #ffffff; }
+.set-dot-graphite { background: #2f3542; color: #ffffff; }
+.set-dot-green { background: #1d6b4f; color: #ffffff; }
+[data-theme='dark'] .set-dot-soft { background: #a9bdee; color: #0d1426; }
+[data-theme='dark'] .set-dot-graphite { background: #dfe3eb; color: #14171f; }
+[data-theme='dark'] .set-dot-green { background: #84d1b0; color: #07201a; }
+
+.set-note {
+  margin: var(--sp-4) 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.settings .segmented .filter-chip.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---- desktop ---- */
+@media (min-width: 960px) {
+  [data-look='new'] .add-main .amount-field input {
+    text-align: center;
+  }
+
+  /* the stripe stands before the description, the rest are table cells as before */
+  [data-look='new'] .rows-head,
+  [data-look='new'] .list .rows .row {
+    grid-template-columns: 10px minmax(0, 1fr) 200px 120px 96px 120px;
+  }
+
+  [data-look='new'] .list.solo .rows-head,
+  [data-look='new'] .list.solo .rows .row {
+    grid-template-columns: 10px minmax(0, 1fr) 200px 96px 120px;
+  }
+
+  [data-look='new'] .rows-head span:first-child { grid-column: 2; }
+  [data-look='new'] .list .rows .row { min-height: 46px; padding-block: var(--sp-1); }
+  [data-look='new'] .list .rows .row-dot { height: 24px; }
+  [data-look='new'] .list .rows .row-meta { display: contents; }
+  [data-look='new'] .list .rows .row-meta > *:not(:last-child)::after { content: none; }
+  [data-look='new'] .list .rows .tag { grid-column: 3; font-size: var(--fs-sm); }
+  [data-look='new'] .list .rows .row-who { grid-column: 4; font-size: var(--fs-sm); }
+  [data-look='new'] .list .rows .badge-family { grid-column: 5; font-size: var(--fs-sm); }
+  [data-look='new'] .list .rows .row-price { grid-column: 6; }
+  [data-look='new'] .list.solo .rows .badge-family { grid-column: 4; }
+  [data-look='new'] .list.solo .rows .row-price { grid-column: 5; }
+  [data-look='new'] .list .day-head { margin-block: var(--sp-3) 6px; }
+
+  .row-more > div { justify-content: flex-end; }
+  .row-more button { flex: none; min-width: 140px; }
+  .month-nav { max-width: 320px; }
+}
