@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconClose, IconInbox } from './icons';
 import { currentMonth, hueClass, monthLabel, NEUTRAL_COLOR, pastelVars, shiftMonth } from './format';
+import { exitMs } from './exit';
 import type { Category } from './types';
 
 export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m: string) => void }) {
@@ -25,8 +26,8 @@ export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m
 
 // Bottom sheet modal. Escape or a tap on the backdrop closes it.
 // A user-initiated close plays the leaving animation first (class "closing" on the overlay),
-// then calls onClose after --dur-base. Reduced motion, or an unmount in the meantime, skips it.
-function useExit(onClose: () => void) {
+// then calls onClose after --dur-exit. Reduced motion, or an unmount in the meantime, skips it.
+export function useExit(onClose: () => void) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [closing, setClosing] = useState(false);
@@ -37,10 +38,9 @@ function useExit(onClose: () => void) {
     if (started.current) return;
     started.current = true;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 220;
     if (reduced) return closeRef.current();
     setClosing(true);
-    timer.current = window.setTimeout(() => closeRef.current(), ms);
+    timer.current = window.setTimeout(() => closeRef.current(), exitMs());
   }
   return { closing, requestClose };
 }
@@ -197,27 +197,41 @@ export function Refreshing({ show }: { show: boolean }) {
   return <div className="refresh-line" role="status">{show ? 'обновявам…' : ''}</div>;
 }
 
+// Something that comes and goes: it opens and closes softly and pushes the rest gently (new look;
+// the old one shows and hides it at once). What it held stays in it while it closes.
+export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  const last = useRef<ReactNode>(null);
+  if (open) last.current = children;
+  return (
+    <div className={open ? 'fold open' : 'fold'}>
+      <div>{last.current}</div>
+    </div>
+  );
+}
+
 // A refresh failed but the previous data is still shown.
 export function StaleNotice({ show, onRetry }: { show: boolean; onRetry: () => void }) {
-  if (!show) return null;
   return (
-    <div className="notice" role="status">
-      <span>Не успях да обновя. Показвам последните данни.</span>
-      <button className="ghost" onClick={onRetry}>Опитай пак</button>
-    </div>
+    <Fold open={show}>
+      <div className="notice" role="status">
+        <span>Не успях да обновя. Показвам последните данни.</span>
+        <button className="ghost" onClick={onRetry}>Опитай пак</button>
+      </div>
+    </Fold>
   );
 }
 
 // Dismissible status line, e.g. "not sure whether it was saved".
 export function Notice({ text, onDismiss }: { text: string; onDismiss: () => void }) {
-  if (!text) return null;
   return (
-    <div className="notice" role="status">
-      <span>{text}</span>
-      <button className="icon-btn" aria-label="Скрий съобщението" onClick={onDismiss}>
-        <IconClose size={20} />
-      </button>
-    </div>
+    <Fold open={text !== ''}>
+      <div className="notice" role="status">
+        <span>{text}</span>
+        <button className="icon-btn" aria-label="Скрий съобщението" onClick={onDismiss}>
+          <IconClose size={20} />
+        </button>
+      </div>
+    </Fold>
   );
 }
 

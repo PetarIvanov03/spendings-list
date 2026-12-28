@@ -23,10 +23,20 @@ interface ShellProps {
 
 function DropdownShell({ label, text, active, multi = false, children }: ShellProps) {
   const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false); // new look: the panel fades out before it is removed
   const [style, setStyle] = useState<CSSProperties>({});
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setLeaving(document.documentElement.dataset.look === 'new');
+  };
+
+  useEffect(() => {
+    if (!leaving) return;
+    const t = window.setTimeout(() => setLeaving(false), 220);
+    return () => window.clearTimeout(t);
+  }, [leaving]);
 
   useLayoutEffect(() => {
     if (!open || !trigger.current) return;
@@ -79,14 +89,14 @@ function DropdownShell({ label, text, active, multi = false, children }: ShellPr
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label}: ${text}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         <span className="dd-text">{text}</span>
         <IconChevronDown size={16} />
       </button>
-      {open &&
+      {(open || leaving) &&
         createPortal(
-          <div ref={panel} className="dd-panel" role="listbox" aria-label={label} aria-multiselectable={multi || undefined} style={style}>
+          <div ref={panel} className={open ? 'dd-panel' : 'dd-panel leaving'} role="listbox" aria-label={label} aria-multiselectable={multi || undefined} style={style}>
             {children(close)}
           </div>,
           document.body,

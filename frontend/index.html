@@ -13,7 +13,12 @@
           v = JSON.parse(localStorage.getItem((location.pathname.indexOf('/demo/') < 0 ? 'spend:' : 'spend-demo:') + 'look')) || {};
         } catch (e) { /* no storage: the defaults */ }
         root.look = v.look === 'classic' ? 'classic' : 'new';
-        root.color = v.color === 'graphite' || v.color === 'green' ? v.color : 'soft';
+        function pick(name, others, first) { root[name] = others.indexOf(v[name]) < 0 ? first : v[name]; }
+        pick('color', ['graphite', 'green', 'petrol', 'purple', 'plum', 'brick', 'brown'], 'soft');
+        pick('bg', ['plain', 'wave'], 'fade');
+        pick('field', ['light', 'full'], 'mid');
+        pick('cats', ['fill'], 'line');
+        pick('shape', ['round', 'firm'], 'soft');
         root.theme = v.theme === 'dark' || (v.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
       })();
     </script>

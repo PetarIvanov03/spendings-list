@@ -39,6 +39,7 @@
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
+  --dur-exit: var(--dur-base); /* leaving animations, read by useExit and toast.tsx */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -742,7 +743,7 @@ a.menu-item {
   padding-top: var(--sp-6);
 }
 
-.admin-pane > .section-title:first-child {
+.admin-pane > .fold + .panel > .section-title {
   margin-top: 0;
 }
 
@@ -1841,6 +1842,214 @@ a.menu-item {
 .save-done,
 .row-dot {
   display: none;
+}
+
+/* words that only the new look needs, where a title moved into a panel */
+.new-only {
+  display: none;
+}
+
+/* wrappers that only the new look draws (look-new.css) */
+.fold,
+.fold > div {
+  display: contents;
+}
+
+.fold:not(.open),
+.slot > .slot-msg.off {
+  display: none;
+}
+
+/* =====================================================================
+   Scanning a receipt (Scanner.tsx): the same in both looks
+   ===================================================================== */
+.entry {
+  position: relative;
+}
+
+/* in the amount field, out of the way as soon as there is an amount */
+.scan {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 68px;
+  min-height: 62px;
+  padding: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.scan svg {
+  stroke-width: 1.8;
+}
+
+.scan.off {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+@media (max-width: 374px) {
+  .scan {
+    width: 56px;
+  }
+
+  .scan > span {
+    display: none;
+  }
+}
+
+.scanner {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #17181c;
+  color: #ffffff;
+  clip-path: circle(var(--r) at var(--x) var(--y)); /* --r reaches the farthest corner */
+  animation: scanner-in 460ms cubic-bezier(0.32, 0.72, 0.24, 1) backwards;
+}
+
+.scanner.closing {
+  pointer-events: none;
+  animation: scanner-out var(--dur-exit) cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
+}
+
+@keyframes scanner-in {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+}
+
+@keyframes scanner-out {
+  to { clip-path: circle(0 at var(--x) var(--y)); }
+}
+
+.scanner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner h2 {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: calc(20px + env(safe-area-inset-top)) var(--sp-5) var(--sp-6);
+  background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+  font-size: 19px;
+  text-align: center;
+}
+
+.scanner-frame {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 246px;
+  height: 246px;
+  border-radius: 28px;
+  box-shadow: 0 0 0 200vmax rgba(11, 13, 18, 0.55);
+  transform: translate(-50%, -50%);
+  transition: width 400ms cubic-bezier(0.32, 0.72, 0.24, 1), height 400ms cubic-bezier(0.32, 0.72, 0.24, 1), border-radius 400ms;
+}
+
+.scanner-frame svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke 300ms;
+}
+
+.scanner-frame::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  right: 16px;
+  left: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.8);
+  animation: scanner-line 1.9s ease-in-out infinite alternate;
+  transition: opacity 300ms;
+}
+
+@keyframes scanner-line {
+  to { top: 88%; }
+}
+
+.scanner.found .scanner-frame { width: 190px; height: 190px; border-radius: 20px; }
+.scanner.found .scanner-frame svg { stroke: #6be39a; }
+.scanner.found .scanner-frame::after { opacity: 0; }
+
+.scanner-got {
+  position: absolute;
+  top: calc(46% + 116px);
+  left: 50%;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: #17703a;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.8);
+  transition: opacity 300ms, transform 350ms cubic-bezier(0.34, 1.35, 0.5, 1);
+}
+
+.scanner.found .scanner-got {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.scanner-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 35%);
+  text-align: center;
+}
+
+.scanner-foot > div {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+}
+
+.scanner-foot .bad {
+  color: #ffd58a;
+  font-weight: 650;
+}
+
+.scanner-foot button {
+  flex: 1;
+  min-height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-md);
+  background: rgba(40, 42, 48, 0.75);
+  color: #ffffff;
+}
+
+.scanner-foot button.go {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #14171f;
 }
 
 /* =====================================================================

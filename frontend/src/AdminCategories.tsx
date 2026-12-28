@@ -100,13 +100,15 @@ export function AdminCategories() {
         <Loading />
       ) : (
         <>
-          <h3 className="section-title">Активни</h3>
-          <ul className="admin-list card">{sorted.filter((c) => c.active).map(renderRow)}</ul>
+          <div className="panel">
+            <h3 className="section-title">Активни<span className="new-only"> категории</span></h3>
+            <ul className="admin-list card">{sorted.filter((c) => c.active).map(renderRow)}</ul>
+          </div>
           {sorted.some((c) => !c.active) && (
-            <>
-              <h3 className="section-title">Неактивни</h3>
+            <div className="panel">
+              <h3 className="section-title">Неактивни<span className="new-only"> категории</span></h3>
               <ul className="admin-list card">{sorted.filter((c) => !c.active).map(renderRow)}</ul>
-            </>
+            </div>
           )}
         </>
       )}
