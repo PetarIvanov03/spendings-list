@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { setUnauthorizedHandler } from './api';
 import { whenRequestsDone } from './api';
 import { clearSession, loadSession, type Session } from './auth';
@@ -6,6 +6,7 @@ import { runBootstrap } from './bootstrap';
 import { clearAllCached } from './cache';
 import { invalidateCategories } from './categories';
 import { clearActivity, markActivity, watchIdle } from './idle';
+import { loadLook } from './look';
 import { OnlineProvider } from './online';
 import { ToastProvider } from './toast';
 import { Login } from './Login';
@@ -35,6 +36,12 @@ function Root() {
   // main.tsx (or at login) validates it; UNAUTHORIZED then sends us back to the login screen.
   const [session, setSession] = useState<Session | null>(loadSession);
   const [loginNotice, setLoginNotice] = useState('');
+
+  // Colours and theme are per person: whoever is logged in sees their own.
+  const name = session?.user.name;
+  useLayoutEffect(() => {
+    if (name) loadLook(name);
+  }, [name]);
 
   // call() clears the token on UNAUTHORIZED and tells us to show the login screen.
   useEffect(

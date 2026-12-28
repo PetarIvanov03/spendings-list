@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 const eur = new Intl.NumberFormat('bg-BG', { style: 'currency', currency: 'EUR' });
 
 export function formatEur(amount: number): string {
@@ -98,3 +100,17 @@ export function sumPrices(prices: number[]): number {
 
 // Chip color for categories that are inactive or unknown.
 export const NEUTRAL_COLOR = '#cfcfca';
+
+// The class that gives an element the new look's colours of a category (look-new.css .hue-0 to
+// .hue-9). `color` is one of the ten pastels that supabase.ts picks per category id; anything
+// else (inactive, unknown) is grey.
+const PASTELS = ['#d9ead3', '#cfe2f3', '#fff2cc', '#f4cccc', '#d9d2e9', '#fce5cd', '#d0e0e3', '#ead1dc', '#e6e6e6', '#c9daf8'];
+export function hueClass(color: string): string {
+  const i = PASTELS.indexOf(color);
+  return `hue-${i < 0 ? 8 : i}`;
+}
+
+// The same category in the look until now: a pastel ground and a text colour that is readable on it.
+export function pastelVars(color: string): CSSProperties {
+  return { '--c': color, '--c-text': textColorFor(color) } as CSSProperties;
+}

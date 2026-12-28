@@ -5,8 +5,9 @@ import { invalidateDataCaches } from './cache';
 import { getCategories, peekCategories } from './categories';
 import { CategoryChips, CategoryTag, ErrorBox, FamilySwitch, Loading } from './components';
 import { markAction } from './debug';
-import { currentMonth, dayLabel, formatEur, monthLabel, parsePrice, priceToInput, sumPrices, todayLocal } from './format';
+import { currentMonth, dayLabel, formatEur, hueClass, monthLabel, NEUTRAL_COLOR, parsePrice, priceToInput, sumPrices, todayLocal } from './format';
 import { IconAlert, IconCalendar, IconCheck } from './icons';
+import { markFresh } from './fresh';
 import { errorText } from './messages';
 import { isOnline } from './online';
 import { loadPending, savePending, type PendingExpense } from './pending';
@@ -51,6 +52,7 @@ function RecentCard({ user, categories, saved, onShowList }: {
           {rows.slice(0, RECENT_ROWS).map((r) => (
             <li key={r.id}>
               <div className="row row-static">
+                <span className={`row-dot ${hueClass(colors.get(r.category) ?? NEUTRAL_COLOR)}`} aria-hidden="true" />
                 <span className="row-main">
                   <span className="row-item">{r.item}</span>
                   <span className="row-meta">
@@ -90,6 +92,8 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   const [family, setFamily] = useState(false); // "Мой" by default, back to it after every save
   const [error, setError] = useState('');
   const [pending, setPending] = useState<PendingExpense[]>(() => loadPending(user.name));
+  const [justSaved, setJustSaved] = useState(false); // new look: the save button says so for a moment
+  const doneTimer = useRef<number | undefined>(undefined);
   const [manageOpen, setManageOpen] = useState(false);
   const templates = useFetch(() => call<Template[]>('templates'), [], { name: 'templates', match: '' });
   const priceRef = useRef<HTMLInputElement>(null);
@@ -140,7 +144,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   }
 
   useEffect(() => savePending(user.name, pending), [pending, user.name]);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  useEffect(() => () => [...timers.current, doneTimer.current].forEach((t) => window.clearTimeout(t)), []);
 
   const patch = useCallback((rid: string, change: Partial<PendingExpense>) => {
     setPending((list) => list.map((p) => (p.rid === rid ? { ...p, ...change } : p)));
@@ -158,11 +162,15 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     patch(p.rid, { status: 'sending', attempt: 0, error: undefined });
     try {
       const payload = { date: p.date, item: p.item, price: p.price, category: p.category, family: p.family === true };
-      await call('addExpense', { ...payload, clientId: p.rid, forUser: user.name }, {
+      const added = await call<Expense | undefined>('addExpense', { ...payload, clientId: p.rid, forUser: user.name }, {
         onRetry: (n) => patch(p.rid, { attempt: n }),
       });
       invalidateDataCaches();
       patch(p.rid, { status: 'saved' });
+      if (added?.id) markFresh(added.id);
+      setJustSaved(true); // only now: before this the expense is not saved yet
+      window.clearTimeout(doneTimer.current);
+      doneTimer.current = window.setTimeout(() => setJustSaved(false), 1200);
       setSaved((n) => n + 1);
       timers.current.push(window.setTimeout(() => setPending((l) => l.filter((x) => x.rid !== p.rid)), 2500));
     } catch (e) {
@@ -216,6 +224,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     void send(p);
   }
 
+  const categoryColor = categories?.find((c) => c.name === category)?.color;
   const dateText = date === todayLocal() ? 'Днес' : /^\d{4}-\d{2}-\d{2}$/.test(date) ? dayLabel(date) : 'Дата';
 
   return (
@@ -284,6 +293,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
           </div>
 
           <form onSubmit={save} noValidate>
+            <div className={categoryColor ? `entry ${hueClass(categoryColor)}` : 'entry'}>
             <div className="amount-field">
               <label htmlFor="price" className="sr-only">Сума (€)</label>
               <input
@@ -306,6 +316,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             <label htmlFor="item" className="sr-only">Какво</label>
             <input
               id="item"
+              className="entry-what"
               type="text"
               maxLength={100}
               autoComplete="off"
@@ -313,6 +324,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               value={item}
               onChange={(e) => setItem(e.target.value)}
             />
+            </div>
 
             <div className="meta-row">
               <label className="date-pill">
@@ -349,8 +361,9 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
 
             <div className="save-bar">
               <p className="error" role="alert">{error}</p>
-              <button type="submit" className="primary save">
-                Запази
+              <button type="submit" className={justSaved ? 'primary save done' : 'primary save'}>
+                <span className="save-label">Запази</span>
+                <span className="save-done" aria-hidden="true"><IconCheck size={20} /> Записано</span>
               </button>
             </div>
           </form>

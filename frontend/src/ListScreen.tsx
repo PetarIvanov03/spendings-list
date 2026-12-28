@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { call } from './api';
 import { seesFamily, type Session } from './auth';
 import { useCategories } from './categories';
 import { CategoryTag, Empty, ErrorBox, Loading, MonthSwitcher, Notice, Refreshing, StaleNotice } from './components';
-import { ExpenseSheet, type SheetOutcome } from './ExpenseSheet';
+import { DeleteExpense, ExpenseSheet, type SheetOutcome } from './ExpenseSheet';
 import { Dropdown, MultiDropdown } from './Dropdown';
-import { currentMonth, dayLabel, formatEur, monthLabelShort, monthOptions, sumPrices } from './format';
+import { clearFresh, isFresh } from './fresh';
+import { currentMonth, dayLabel, formatEur, hueClass, monthLabelShort, monthOptions, NEUTRAL_COLOR, sumPrices } from './format';
+import { useLook } from './look';
+import { useOnline } from './online';
 import { useToast } from './toast';
 import type { AdminUser, Expense } from './types';
 import { useFetch } from './useFetch';
@@ -28,6 +31,11 @@ export function ListScreen({ user }: { user: Session['user'] }) {
   const [cats, setCats] = useState<string[]>([]); // category filter, empty = all (admin/parent)
   const [kind, setKind] = useState<Kind>(null);
   const [editing, setEditing] = useState<Expense | null>(null);
+  const newLook = useLook().look === 'new';
+  const online = useOnline();
+  const [openId, setOpenId] = useState<string | null>(null); // new look: the row that shows edit and delete
+  const [deleting, setDeleting] = useState<Expense | null>(null);
+  useEffect(() => clearFresh, []);
   const [notice, setNotice] = useState('');
 
   const list = useFetch(
@@ -94,6 +102,7 @@ export function ListScreen({ user }: { user: Session['user'] }) {
 
   const rowBody = (r: Expense) => (
     <>
+      <span className={`row-dot ${hueClass(colors.get(r.category) ?? NEUTRAL_COLOR)}`} aria-hidden="true" />
       <span className="row-main">
         <span className="row-item">{r.item}</span>
         <span className="row-meta">
@@ -108,6 +117,8 @@ export function ListScreen({ user }: { user: Session['user'] }) {
 
   function onDone(outcome: SheetOutcome) {
     setEditing(null);
+    setDeleting(null);
+    setOpenId(null);
     list.refetch(); // always show the server's truth afterwards
     if (outcome.kind === 'saved') toast('Записано ✓');
     else if (outcome.kind === 'deleted') toast('Изтрито ✓');
@@ -177,15 +188,27 @@ export function ListScreen({ user }: { user: Session['user'] }) {
         )
       ) : (
         days.map((day) => (
-          <div key={day.date} className="day">
+          <div key={day.date} className={day.rows.length === 1 ? 'day single' : 'day'}>
             <h3 className="day-head">
               <span>{dayLabel(day.date)}</span>
               <span>{formatEur(sumPrices(day.rows.map((r) => r.price)))}</span>
             </h3>
             <ul className="rows card">
               {day.rows.map((r) => (
-                <li key={r.id}>
-                  {canEdit(r) ? (
+                <li key={r.id} className={isFresh(r.id) ? 'fresh' : undefined}>
+                  {canEdit(r) && newLook ? (
+                    <>
+                      <button className="row" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? null : r.id)}>
+                        {rowBody(r)}
+                      </button>
+                      <div className={openId === r.id ? 'row-more open' : 'row-more'}>
+                        <div>
+                          <button type="button" onClick={() => setEditing(r)}>Промени</button>
+                          <button type="button" className="row-delete" disabled={!online} onClick={() => setDeleting(r)}>Изтрий</button>
+                        </div>
+                      </div>
+                    </>
+                  ) : canEdit(r) ? (
                     <button className="row" onClick={() => setEditing(r)}>{rowBody(r)}</button>
                   ) : (
                     <div className="row row-static">{rowBody(r)}</div>
@@ -197,6 +220,7 @@ export function ListScreen({ user }: { user: Session['user'] }) {
         ))
       )}
 
+      {deleting && <DeleteExpense expense={deleting} onClose={() => setDeleting(null)} onDone={onDone} />}
       {editing && (
         <ExpenseSheet
           expense={editing}
