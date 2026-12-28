@@ -86,6 +86,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     const last = store.get(lastKey);
     return peekCategories()?.some((c) => c.name === last) ? last : null;
   });
+  const [picked, setPicked] = useState(false); // chosen by hand for this expense, not remembered from the last one
   const [price, setPrice] = useState('');
   const [item, setItem] = useState('');
   const [date, setDate] = useState(todayLocal);
@@ -139,7 +140,10 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     setPrice(t.amount === null ? '' : priceToInput(t.amount));
     setFamily(t.family === true); // a template cached before the label existed has none
     setError(t.categoryActive ? '' : 'Категорията е изключена');
-    if (t.categoryActive) setCategory(t.category);
+    if (t.categoryActive) {
+      setCategory(t.category);
+      setPicked(true);
+    }
     if (t.amount === null) priceRef.current?.focus();
   }
 
@@ -219,12 +223,15 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     setPrice('');
     setItem('');
     setFamily(false);
+    setPicked(false);
     setError('');
     priceRef.current?.focus();
     void send(p);
   }
 
-  const categoryColor = categories?.find((c) => c.name === category)?.color;
+  // The glow (new look) takes the category's colour only after a tap: the remembered category can be
+  // below the fold, and then its colour looks like a mistake.
+  const categoryColor = picked ? categories?.find((c) => c.name === category)?.color : undefined;
   const dateText = date === todayLocal() ? 'Днес' : /^\d{4}-\d{2}-\d{2}$/.test(date) ? dayLabel(date) : 'Дата';
 
   return (
@@ -356,7 +363,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             ) : categories.length === 0 ? (
               <p className="muted">Няма активни категории.</p>
             ) : (
-              <CategoryChips categories={categories} selected={category} onSelect={setCategory} labelledBy="cat-label" grid />
+              <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); }} labelledBy="cat-label" grid />
             )}
 
             <div className="save-bar">
