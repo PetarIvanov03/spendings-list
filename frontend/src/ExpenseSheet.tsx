@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { call } from './api';
 import { CategoryChips, ConfirmDialog, FamilySwitch, Sheet } from './components';
-import { dayLabel, formatEur, NEUTRAL_COLOR, parsePrice, priceToInput } from './format';
+import { dayLabel, formatEur, hueClass, NEUTRAL_COLOR, parsePrice, priceToInput } from './format';
 import { useOnline } from './online';
 import type { Category, Expense } from './types';
 import { runWrite } from './write';
@@ -12,6 +12,33 @@ export type SheetOutcome =
   | { kind: 'deleted' }
   | { kind: 'gone'; message: string } // NOT_FOUND: someone else already removed it
   | { kind: 'uncertain'; message: string }; // NETWORK / SERVER_ERROR: caller refetches and warns
+
+function DeleteDialog({ expense, busy, onCancel, onConfirm }: { expense: Expense; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
+  return (
+    <ConfirmDialog
+      title="Изтриване"
+      message={`Да изтрия ли „${expense.item}“ (${formatEur(expense.price)})? После само админът може да го върне.`}
+      confirmText="Изтрий"
+      danger
+      busy={busy}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+// Delete straight from the list (new look): the same question and the same outcomes as in the sheet.
+export function DeleteExpense({ expense, onClose, onDone }: { expense: Expense; onClose: () => void; onDone: (outcome: SheetOutcome) => void }) {
+  const [busy, setBusy] = useState(false);
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    const r = await runWrite(() => call('deleteExpense', { id: expense.id }));
+    if (r.ok) onDone({ kind: 'deleted' });
+    else onDone({ kind: r.code === 'NOT_FOUND' ? 'gone' : 'uncertain', message: r.message });
+  }
+  return <DeleteDialog expense={expense} busy={busy} onCancel={onClose} onConfirm={() => void remove()} />;
+}
 
 // Edit or delete one expense. Sends only the fields that changed.
 export function ExpenseSheet({ expense, categories, onClose, onDone }: {
@@ -89,6 +116,7 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
     <Sheet pinned title="Редакция" onClose={onClose}>
       <form onSubmit={save} noValidate>
         <div className="sheet-scroll">
+        <div className={`entry ${hueClass(options.find((c) => c.name === category)?.color ?? NEUTRAL_COLOR)}`}>
         <div className="amount-field">
           <label htmlFor="e-price" className="sr-only">Сума (€)</label>
           <input
@@ -104,6 +132,7 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
             }}
           />
           <span className="amount-currency" aria-hidden="true">€</span>
+        </div>
         </div>
         <label htmlFor="e-item">Какво</label>
         <input id="e-item" type="text" maxLength={100} autoComplete="off" value={item} onChange={(e) => setItem(e.target.value)} />
@@ -146,11 +175,8 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
       </form>
 
       {confirmDelete && (
-        <ConfirmDialog
-          title="Изтриване"
-          message={`Да изтрия ли „${expense.item}“ (${formatEur(expense.price)})? После само админът може да го върне.`}
-          confirmText="Изтрий"
-          danger
+        <DeleteDialog
+          expense={expense}
           busy={busy}
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => void send(() => call('deleteExpense', { id: expense.id }), { kind: 'deleted' })}

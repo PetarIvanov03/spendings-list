@@ -1,11 +1,11 @@
 /* =====================================================================
    Design tokens. Everything below uses these; no raw colors in components.
-   Themes follow prefers-color-scheme. System font stack only (works offline).
+   The theme is <html data-theme>, set by look.ts: as the phone, light or dark. System font stack only (works offline).
    Contrast (WCAG AA) of every text/background pair is checked by
    `npm run contrast` (scripts/contrast-check.mjs).
    ===================================================================== */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;
 
@@ -78,46 +78,50 @@
   --danger-solid: #b42318;
   --on-danger: #ffffff;
 
+  /* family expenses ("Семеен") */
+  --family: var(--success);
+  --family-soft: var(--success-soft);
+
   --overlay: rgba(14, 18, 28, 0.55);
   --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
   --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.12);
   --shadow-sheet: 0 -8px 32px rgba(16, 24, 40, 0.22);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-0: #0e1014;
-    --surface-1: #171a20;
-    --surface-2: #20242c;
-    --surface-3: #2a2f39;
-    --field: #12151a;
-    --segment-on: #2d333e;
-    --line: #2d333e;
-    --line-strong: #6c7589; /* control boundaries: 3:1 on surface-1 */
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-    --text: #eceff4;
-    --text-2: #b6bdca;
-    --text-3: #98a0ae;
-    --text-disabled: #5d6574;
+  --surface-0: #0e1014;
+  --surface-1: #171a20;
+  --surface-2: #20242c;
+  --surface-3: #2a2f39;
+  --field: #12151a;
+  --segment-on: #2d333e;
+  --line: #2d333e;
+  --line-strong: #6c7589; /* control boundaries: 3:1 on surface-1 */
 
-    --accent: #86a8ff;
-    --accent-hover: #a3bcff;
-    --accent-soft: #1d2a4d;
-    --on-accent: #0a1226;
-    --success: #62d08c;
-    --success-soft: #14301f;
-    --warning: #f0b45a;
-    --warning-soft: #3a2a0c;
-    --danger: #ff8f85;
-    --danger-soft: #3b1714;
-    --danger-solid: #ff8f85;
-    --on-danger: #2b0a07;
+  --text: #eceff4;
+  --text-2: #b6bdca;
+  --text-3: #98a0ae;
+  --text-disabled: #5d6574;
 
-    --overlay: rgba(0, 0, 0, 0.66);
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.5);
-    --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
-  }
+  --accent: #86a8ff;
+  --accent-hover: #a3bcff;
+  --accent-soft: #1d2a4d;
+  --on-accent: #0a1226;
+  --success: #62d08c;
+  --success-soft: #14301f;
+  --warning: #f0b45a;
+  --warning-soft: #3a2a0c;
+  --danger: #ff8f85;
+  --danger-soft: #3b1714;
+  --danger-solid: #ff8f85;
+  --on-danger: #2b0a07;
+
+  --overlay: rgba(0, 0, 0, 0.66);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
 }
 
 /* =====================================================================
@@ -141,6 +145,16 @@ body {
   background: var(--surface-0);
   color: var(--text);
   font: var(--fs-md) / 1.4 var(--font);
+  /* holding a finger on a button or a text selects and copies nothing; fields still can */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 h1,
@@ -855,8 +869,15 @@ a.menu-item {
   padding: 0 var(--sp-4);
   border: 1px solid rgba(0, 0, 0, 0.14);
   border-radius: var(--radius-lg);
+  background: var(--c);
+  color: var(--c-text);
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.chip-skeleton {
+  height: 52px;
+  border-radius: 16px;
 }
 
 .chip.selected {
@@ -1137,6 +1158,8 @@ a.menu-item {
 
 .tag {
   display: inline-block;
+  background: var(--c);
+  color: var(--c-text);
   padding: 1px 10px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
@@ -1379,6 +1402,7 @@ a.menu-item {
 }
 
 .bar-fill {
+  background: var(--c);
   min-width: 6px;
   height: 100%;
   border-radius: var(--radius-pill);
@@ -1439,6 +1463,8 @@ a.menu-item {
 }
 
 .cat-chip {
+  background: var(--c);
+  color: var(--c-text);
   padding: 6px 14px;
   border: 1px solid rgba(0, 0, 0, 0.14);
   border-radius: var(--radius-pill);
@@ -1810,6 +1836,13 @@ a.menu-item {
   margin-top: var(--sp-3);
 }
 
+/* only the new look (look-new.css) shows these */
+.tab-pill,
+.save-done,
+.row-dot {
+  display: none;
+}
+
 /* =====================================================================
    Personal / family label
    ===================================================================== */
@@ -1831,8 +1864,8 @@ a.menu-item {
 
 /* family expense in lists; personal is the default and gets no badge */
 .badge-family {
-  background: var(--success-soft);
-  color: var(--success);
+  background: var(--family-soft);
+  color: var(--family);
 }
 
 /* admin/parent list filters: 2 x 2 on phones */

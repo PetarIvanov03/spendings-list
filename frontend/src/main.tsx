@@ -5,6 +5,7 @@ import { runBootstrap } from './bootstrap';
 import { IS_DEMO } from './config';
 import { isIdleExpired } from './idle';
 import './styles.css';
+import './look-new.css';
 
 // With a stored session, the one start-up request goes out before React renders.
 if (!isIdleExpired()) runBootstrap(); // an expired session is closed by the idle watcher instead

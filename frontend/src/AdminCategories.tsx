@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { call } from './api';
 import { invalidateCategories } from './categories';
 import { ConfirmDialog, ErrorBox, Loading, Notice, Sheet } from './components';
-import { textColorFor } from './format';
+import { hueClass, pastelVars } from './format';
 import { IconArrowDown, IconArrowUp, IconEdit } from './icons';
 import { useOnline } from './online';
 import { useToast } from './toast';
@@ -14,7 +14,7 @@ const byOrder = (a: AdminCategory, b: AdminCategory) => a.order - b.order;
 
 function Chip({ name, color }: { name: string; color: string }) {
   return (
-    <span className="cat-chip" style={{ background: color, color: textColorFor(color) }}>
+    <span className={`cat-chip ${hueClass(color)}`} style={pastelVars(color)}>
       {name}
     </span>
   );
