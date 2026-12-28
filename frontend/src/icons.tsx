@@ -59,6 +59,12 @@ export const IconWifiOff = (p: P) => <Icon {...p}><path d="M3 3l18 18M8.5 16.4a5
 export const IconInbox = (p: P) => <Icon {...p}><path d="M3 13l2.5-7.2A2 2 0 0 1 7.4 4.5h9.2a2 2 0 0 1 1.9 1.3L21 13M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5M3 13h5l1 2.5h6l1-2.5h5" /></Icon>;
 export const IconLogout = (p: P) => <Icon {...p}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" /></Icon>;
 export const IconReport = (p: P) => <Icon {...p}><path d="M4 5h16v11.5H10L5.5 20v-3.5H4zM12 8.2v3.6M12 13.9h.01" /></Icon>;
+export const IconScan = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5" />
+    <path d="M8.5 8.5H11V11H8.5zM13.5 8.5h2M15.5 11h.01M8.5 13.5H11M8.5 15.5h.01M13.5 13.5h2v2h-2z" />
+  </Icon>
+);
 export const IconEdit = (p: P) => <Icon {...p}><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3" /></Icon>;
 export const IconKey = (p: P) => <Icon {...p}><path d="M15 3.5a5.5 5.5 0 1 1-1.5 10.8L11 17H8.5v2.5H6V22H3v-3l8.2-8.2A5.5 5.5 0 0 1 15 3.5zM16.5 8h.01" /></Icon>;
 

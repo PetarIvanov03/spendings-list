@@ -72,6 +72,24 @@ const rule = (selector) => {
   const at = look.indexOf(`${selector} {`);
   return at < 0 ? {} : parseTokens(look.slice(at, look.indexOf('}', at)));
 };
+const COLORS = Object.keys(parseTokens(read('../src/look.ts').match(/HUES[^{]*\{([\s\S]*?)\};/)[1].replace(/(\w+): '(#\w{6})',?/g, '--$1: $2;')));
+if (COLORS.length < 8) { failures++; console.log('FAIL  main colours not found in look.ts'); }
+// color-mix(in srgb, a part, b), as the browser does it
+const mix = (a, part, b) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('');
+// both ends of the amount field, with the same numbers as [data-field] in look-new.css
+const fieldEnds = (field, glow, page, isMain) =>
+  field === 'light' ? [mix(glow, 0.03, page), mix(glow, 0.25, page)]
+  : field === 'mid' ? [mix(glow, 0.24, page), mix(glow, 0.5, page)]
+  : isMain ? [glow, mix(glow, 0.74, '#0b1230')]
+  : [mix(glow, 0.5, '#172038'), mix(glow, 0.36, '#121a30')];
+function checkField(theme, name, glow, base, isMain) {
+  for (const field of ['light', 'mid', 'full']) {
+    for (const end of fieldEnds(field, glow, base['surface-1'], isMain)) {
+      const quiet = field === 'full' ? mix('#ffffff', 0.95, end) : mix(base.text, 0.86, end);
+      row(theme, 'quiet text', `${name} ${field}`, 4.5, 'placeholder in the amount field', ratio(quiet, end));
+    }
+  }
+}
 const NEW_PAIRS = [
   ...PAIRS,
   ['family', 'family-soft', 4.5, 'chosen "family" segment'],
@@ -80,18 +98,29 @@ const NEW_PAIRS = [
 ];
 let thinnest = 99;
 for (const [theme, base, prefix] of [['light', light, "[data-look='new']"], ['dark', dark, "[data-look='new'][data-theme='dark']"]]) {
-  for (const color of ['soft', 'graphite', 'green']) {
+  for (const color of COLORS) {
     const own = rule(`\n${prefix}[data-color='${color}']`);
     if (!own.accent) { failures++; console.log(`FAIL  no main colour ${color} in ${theme}`); continue; }
     // a colour may have its own --family in a second rule with the same selector
     const second = look.indexOf(`${prefix}[data-color='${color}'] { --family:`);
     const family = second < 0 ? {} : parseTokens(look.slice(second, look.indexOf('}', second)));
     const tokens = { ...base, family: base.success, 'family-soft': base['success-soft'], ...own, ...family };
-    for (const [a, b, min, what] of NEW_PAIRS) row(`${theme[0]}.${color.slice(0, 3)}`, a, b, min, what, ratio(tokens[a], tokens[b]));
+    const id = `${theme[0]}.${color.slice(0, 3)}`;
+    for (const [a, b, min, what] of NEW_PAIRS) row(id, a, b, min, what, ratio(tokens[a], tokens[b]));
+    const hue = rule(`\n[data-look='new'][data-color='${color}']`).hue;
+    for (const end of [mix(hue, 0.94, '#ffffff'), mix(hue, 0.8, '#0b1230')]) row(id, 'white', 'button', 4.5, 'main button text', ratio('#ffffff', end));
+    checkField(id, 'main', hue, base, true);
+    const scan = theme === 'dark' ? mix(hue, 0.22, '#ffffff') : mix(hue, 0.54, '#0b1230');
+    for (const field of ['light', 'mid']) for (const end of fieldEnds(field, hue, base['surface-1'], true)) row(id, 'scan', field, 4.5, 'scan button in the amount field', ratio(scan, end));
+    const wash = mix(hue, 0.28, base['surface-0']);
+    row(id, 'text', 'top of the page', 4.5, 'name and titles on the background', ratio(base.text, wash));
+    row(id, 'text-2', 'top of the page', 4.5, 'icons and arrows on the background', ratio(base['text-2'], wash));
+    row(id, 'text', 'panel title', 4.5, 'title of a panel', ratio(base.text, mix(hue, theme === 'dark' ? 0.16 : 0.07, base['surface-1'])));
   }
   for (let i = 0; i < 10; i++) {
     const hue = rule(`\n${theme === 'dark' ? "[data-theme='dark'] " : ''}.hue-${i}`);
     row(theme, 'text', `hue-${i} fill`, 4.5, 'text on a chosen category', ratio(base.text, hue['cat-fill']));
+    checkField(theme, `hue-${i}`, hue['cat-glow'], base, false);
     thinnest = Math.min(thinnest, ratio(hue['cat-line'], base['surface-0']));
   }
 }

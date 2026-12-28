@@ -115,10 +115,23 @@ export function ListScreen({ user }: { user: Session['user'] }) {
     </>
   );
 
-  function onDone(outcome: SheetOutcome) {
+  // New look: a deleted row (or its whole day, when it was alone) closes before the list is read again.
+  async function closeRow(r: Expense) {
+    const li = document.getElementById(`x-${r.id}`);
+    const box = li?.closest<HTMLElement>('.day.single') ?? li;
+    if (!newLook || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.style.overflow = 'hidden';
+    await box.animate([{ height: `${box.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0, marginTop: '0px' }], {
+      duration: 400, easing: 'cubic-bezier(0.32, 0.72, 0.24, 1)', fill: 'forwards',
+    }).finished;
+  }
+
+  async function onDone(outcome: SheetOutcome) {
+    const gone = outcome.kind === 'deleted' ? editing ?? deleting : null;
     setEditing(null);
     setDeleting(null);
     setOpenId(null);
+    if (gone) await closeRow(gone);
     list.refetch(); // always show the server's truth afterwards
     if (outcome.kind === 'saved') toast('Записано ✓');
     else if (outcome.kind === 'deleted') toast('Изтрито ✓');
@@ -195,7 +208,7 @@ export function ListScreen({ user }: { user: Session['user'] }) {
             </h3>
             <ul className="rows card">
               {day.rows.map((r) => (
-                <li key={r.id} className={isFresh(r.id) ? 'fresh' : undefined}>
+                <li key={r.id} id={`x-${r.id}`} className={isFresh(r.id) ? 'fresh' : undefined}>
                   {canEdit(r) && newLook ? (
                     <>
                       <button className="row" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? null : r.id)}>

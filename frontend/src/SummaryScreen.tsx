@@ -161,7 +161,7 @@ export function SummaryScreen({ user }: { user: Session['user'] }) {
 
           {/* desktop: categories on the left, people and personal/family on the right */}
           <div className={(family && !who && data.byUser) || hasSplit ? 'summary-grid two' : 'summary-grid'}>
-            <div>
+            <div className="panel">
               <h3 className="section-title">По категории</h3>
               <Bars
                 byCategory
@@ -173,7 +173,7 @@ export function SummaryScreen({ user }: { user: Session['user'] }) {
 
             <div>
               {family && !who && data.byUser && (
-                <>
+                <div className="panel">
                   <h3 className="section-title">По хора</h3>
                   <Bars
                     total={data.total}
@@ -184,10 +184,10 @@ export function SummaryScreen({ user }: { user: Session['user'] }) {
                     }))}
                     colorOf={() => 'var(--accent)'}
                   />
-                </>
+                </div>
               )}
               {hasSplit && (
-                <>
+                <div className="panel">
                   <h3 className="section-title">Лични / семейни</h3>
                   <Bars
                     total={data.total}
@@ -197,7 +197,7 @@ export function SummaryScreen({ user }: { user: Session['user'] }) {
                     ].sort((a, b) => b.amount - a.amount)}
                     colorOf={(key) => (key === 'family' ? 'var(--family)' : 'var(--accent)')}
                   />
-                </>
+                </div>
               )}
             </div>
           </div>

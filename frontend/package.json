@@ -10,11 +10,13 @@
     "dev:demo": "vite --mode demo",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
+    "test": "node --test scripts/receipt.test.mjs",
     "contrast": "node scripts/contrast-check.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
+    "qr": "0.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -13,10 +13,10 @@ export function AdminScreen() {
     return (
       <section className="page admin-grid">
         <div>
-          <h2 className="section-title">Категории</h2>
+          <h2 className="section-title panel-title">Категории</h2>
           <AdminCategories />
         </div>
-        <div>
+        <div className="panel">
           <h2 className="section-title">Кошче</h2>
           <AdminTrash />
         </div>
