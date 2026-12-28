@@ -1,7 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-
-// How long the leaving animation lasts: --dur-base from the stylesheet (one place to tune).
-const exitMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 220;
+import { exitMs } from './exit';
 
 const ToastContext = createContext<(message: string) => void>(() => {});
 

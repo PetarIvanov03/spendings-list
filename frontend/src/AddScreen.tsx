@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, call, newClientId } from './api';
 import type { Session } from './auth';
 import { invalidateDataCaches } from './cache';
 import { getCategories, peekCategories } from './categories';
-import { CategoryChips, CategoryTag, ErrorBox, FamilySwitch, Loading } from './components';
+import { CategoryChips, CategoryTag, ErrorBox, FamilySwitch, Fold, Loading } from './components';
 import { markAction } from './debug';
 import { currentMonth, dayLabel, formatEur, hueClass, monthLabel, NEUTRAL_COLOR, parsePrice, priceToInput, sumPrices, todayLocal } from './format';
-import { IconAlert, IconCalendar, IconCheck } from './icons';
+import { IconAlert, IconCalendar, IconCheck, IconScan } from './icons';
 import { markFresh } from './fresh';
+import { useLook } from './look';
 import { errorText } from './messages';
 import { isOnline } from './online';
 import { loadPending, savePending, type PendingExpense } from './pending';
+import { inLeva, savedReceipts, withReceipt, type Receipt } from './receipt';
+import { Scanner } from './Scanner';
 import { store } from './storage';
 import { TemplatesSheet } from './Templates';
 import type { Category, Expense, Template } from './types';
@@ -24,6 +27,19 @@ function failureText(e: unknown): string {
 }
 
 const RECENT_ROWS = 6;
+
+// The place of the templates row (new look): a message takes it over for a while, so nothing on
+// the screen moves. The last message stays in it while it fades out.
+function TopSlot({ message, kind, children }: { message: ReactNode; kind: '' | 'ok' | 'warn'; children: ReactNode }) {
+  const last = useRef({ message, kind });
+  if (message) last.current = { message, kind };
+  return (
+    <div className="slot">
+      <div className={message ? 'off' : undefined}>{children}</div>
+      <div className={`slot-msg ${last.current.kind}${message ? '' : ' off'}`} role="status">{last.current.message}</div>
+    </div>
+  );
+}
 
 // Desktop only (next to the form): this month's own total and the latest own expenses.
 // `saved` changes after every confirmed save, so the card refreshes.
@@ -76,6 +92,9 @@ function RecentCard({ user, categories, saved, onShowList }: {
 
 // `active` is false while another tab is shown: this screen stays mounted so unsaved
 // fields and the pending strip survive tab switches.
+// Without the weekday when the year is shown: it has to fit next to "Мой | Семеен".
+const shortDay = (date: string) => (date.slice(0, 4) === todayLocal().slice(0, 4) ? dayLabel(date) : dayLabel(date).replace(/^.*?, /, ''));
+
 export function AddScreen({ user, active, onShowList }: { user: Session['user']; active: boolean; onShowList: () => void }) {
   const desktop = useDesktop();
   const [saved, setSaved] = useState(0); // confirmed saves, to refresh the desktop side card
@@ -95,6 +114,13 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   const [pending, setPending] = useState<PendingExpense[]>(() => loadPending(user.name));
   const [justSaved, setJustSaved] = useState(false); // new look: the save button says so for a moment
   const doneTimer = useRef<number | undefined>(undefined);
+  const newLook = useLook().look === 'new';
+  const [scanFrom, setScanFrom] = useState<{ x: number; y: number } | null>(null); // the camera is open, and where it grows from
+  const [scanned, setScanned] = useState<Receipt | null>(null); // the form was filled from this receipt
+  const [counting, setCounting] = useState<string | null>(null); // the amount on its way up after a scan, only for show
+  const [dateLit, setDateLit] = useState(false);
+  const [note, setNote] = useState('');
+  const receiptsKey = `receipts:${user.name}`;
   const [manageOpen, setManageOpen] = useState(false);
   const templates = useFetch(() => call<Template[]>('templates'), [], { name: 'templates', match: '' });
   const priceRef = useRef<HTMLInputElement>(null);
@@ -137,14 +163,42 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   // Fills the form from a template. Only the form changes: saving is a normal new expense.
   function applyTemplate(t: Template) {
     setItem(t.title);
-    setPrice(t.amount === null ? '' : priceToInput(t.amount));
+    const keep = scanned !== null && price !== ''; // the amount on the receipt wins
+    if (!keep) setPrice(t.amount === null ? '' : priceToInput(t.amount));
     setFamily(t.family === true); // a template cached before the label existed has none
     setError(t.categoryActive ? '' : 'Категорията е изключена');
     if (t.categoryActive) {
       setCategory(t.category);
       setPicked(true);
     }
-    if (t.amount === null) priceRef.current?.focus();
+    if (t.amount === null && !keep) priceRef.current?.focus();
+  }
+
+  // Fills only the amount and the date. A receipt in leva gives the date alone.
+  function applyReceipt(r: Receipt) {
+    setScanned(r);
+    setDate(r.date);
+    setDateLit(true);
+    timers.current.push(window.setTimeout(() => setDateLit(false), 1500));
+    setError('');
+    if (inLeva(r)) {
+      setPrice('');
+      const text = 'Бележката е в левове. Въведи сумата в евро.';
+      if (newLook) setNote(text);
+      else setError(text);
+      priceRef.current?.focus();
+      return;
+    }
+    setNote('');
+    setPrice(priceToInput(r.amount)); // the real value at once: the counting below is only drawn
+    if (!newLook || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / 520));
+      setCounting(p < 1 ? priceToInput(r.amount * (1 - (1 - p) ** 3)) : null);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   useEffect(() => savePending(user.name, pending), [pending, user.name]);
@@ -218,6 +272,11 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
       attempt: 0,
     };
     store.set(lastKey, category);
+    if (scanned) {
+      store.set(receiptsKey, withReceipt(store.get(receiptsKey), scanned.id));
+      setDate(todayLocal()); // the date came from the receipt, the next expense is not from that day
+      setScanned(null);
+    }
     markAction('add:save');
     setPending((l) => [p, ...l]);
     setPrice('');
@@ -225,6 +284,8 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     setFamily(false);
     setPicked(false);
     setError('');
+    setNote('');
+    setCounting(null);
     priceRef.current?.focus();
     void send(p);
   }
@@ -232,16 +293,32 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   // The glow (new look) takes the category's colour only after a tap: the remembered category can be
   // below the fold, and then its colour looks like a mistake.
   const categoryColor = picked ? categories?.find((c) => c.name === category)?.color : undefined;
-  const dateText = date === todayLocal() ? 'Днес' : /^\d{4}-\d{2}-\d{2}$/.test(date) ? dayLabel(date) : 'Дата';
+  const dateText = date === todayLocal() ? 'Днес' : /^\d{4}-\d{2}-\d{2}$/.test(date) ? shortDay(date) : 'Дата';
+
+  // New look: what is being saved shows in the place of the templates; only what failed needs a strip.
+  const live = newLook ? pending.find((p) => p.status !== 'failed') : undefined;
+  const strip = newLook ? pending.filter((p) => p.status === 'failed') : pending;
+  const message = live ? (
+    <>
+      {live.status === 'saved' ? <IconCheck size={20} /> : <span className="spinner" aria-hidden="true" />}
+      <span className="slot-text"><strong>{live.item}</strong> · {formatEur(live.price)}</span>
+      {live.status === 'saved' ? 'Записано' : live.attempt > 0 ? 'Опитвам пак…' : 'Записвам…'}
+    </>
+  ) : note ? (
+    <>
+      <IconAlert size={20} />
+      <span className="slot-text">{note}</span>
+    </>
+  ) : null;
 
   return (
     <section className="page add">
       {/* phones: one column, pending strip on top. Desktop: form on the left, this column on the right. */}
       <div className="add-layout">
         <div className="add-side">
-          {pending.length > 0 && (
+          <Fold open={strip.length > 0}>
             <ul className="pending card" aria-label="Изпращане на разходи">
-              {pending.map((p) => (
+              {strip.map((p) => (
                 <li key={p.rid} className={`pending-item ${p.status}`}>
                   <div className="pending-line">
                     <span className="pending-text">
@@ -277,11 +354,12 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
                 </li>
               ))}
             </ul>
-          )}
+          </Fold>
           {desktop && active && <RecentCard user={user} categories={categories} saved={saved} onShowList={onShowList} />}
         </div>
 
         <div className="add-main">
+          <TopSlot message={message} kind={live ? (live.status === 'saved' ? 'ok' : '') : 'warn'}>
           <div className="filter-row" role="group" aria-label="Шаблони">
             {(templates.data ?? []).map((t) => (
               <button
@@ -298,6 +376,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               Шаблони
             </button>
           </div>
+          </TopSlot>
 
           <form onSubmit={save} noValidate>
             <div className={categoryColor ? `entry ${hueClass(categoryColor)}` : 'entry'}>
@@ -311,14 +390,31 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
                 autoComplete="off"
                 autoFocus
                 placeholder="0,00"
-                style={{ width: `${Math.max(price.length, 4) + 0.5}ch` }}
-                value={price}
+                style={{ width: `${Math.max((counting ?? price).length, 4) + 0.5}ch` }}
+                value={counting ?? price}
                 onChange={(e) => {
-                  if (/^\d*[.,]?\d{0,2}$/.test(e.target.value)) setPrice(e.target.value);
+                  if (!/^\d*[.,]?\d{0,2}$/.test(e.target.value)) return;
+                  setCounting(null);
+                  setPrice(e.target.value);
+                  setNote('');
                 }}
               />
               <span className="amount-currency" aria-hidden="true">€</span>
             </div>
+            {!desktop && (
+              <button
+                type="button"
+                className={price ? 'scan off' : 'scan'}
+                aria-label="Сканирай касова бележка"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setScanFrom({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                }}
+              >
+                <IconScan size={35} />
+                <span>Сканирай</span>
+              </button>
+            )}
 
             <label htmlFor="item" className="sr-only">Какво</label>
             <input
@@ -334,7 +430,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             </div>
 
             <div className="meta-row">
-              <label className="date-pill">
+              <label className={dateLit ? 'date-pill lit' : 'date-pill'}>
                 <IconCalendar size={18} />
                 <span>{dateText}</span>
                 <input
@@ -355,6 +451,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               <FamilySwitch family={family} onChange={setFamily} />
             </div>
 
+            <div className="panel">
             <span className="label" id="cat-label">Категория</span>
             {catError ? (
               <ErrorBox message={catError} onRetry={() => loadCategories()} />
@@ -365,6 +462,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             ) : (
               <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); }} labelledBy="cat-label" grid />
             )}
+            </div>
 
             <div className="save-bar">
               <p className="error" role="alert">{error}</p>
@@ -377,6 +475,14 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
         </div>
       </div>
 
+      {scanFrom && (
+        <Scanner
+          from={scanFrom}
+          isSaved={(id) => savedReceipts(store.get(receiptsKey)).includes(id)}
+          onFound={applyReceipt}
+          onClose={() => setScanFrom(null)}
+        />
+      )}
       {manageOpen && (
         <TemplatesSheet
           categories={categories ?? []}

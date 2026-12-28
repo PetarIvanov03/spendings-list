@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactElement } from 'react';
 import { useRetrying } from './api';
 import type { Session } from './auth';
-import { Sheet } from './components';
+import { Fold, Sheet } from './components';
 import { markAction } from './debug';
 import { IconChart, IconGear, IconKey, IconList, IconLogout, IconMore, IconPlus, IconReport, IconSliders, IconWifiOff, LogoMark } from './icons';
 import { useOnline } from './online';
@@ -109,12 +109,12 @@ export function Shell({ user, onLogout, onPinChanged }: {
 
       <div className="main">
         {IS_DEMO && <DemoBanner />}
-        {!online && (
+        <Fold open={!online}>
           <div className="offline" role="status">
             <IconWifiOff size={18} />
             Няма връзка. Новите разходи се пазят и се изпращат, когато връзката се върне.
           </div>
-        )}
+        </Fold>
         {retrying && online && (
           <div className="retrying" role="status">
             Опитвам пак…

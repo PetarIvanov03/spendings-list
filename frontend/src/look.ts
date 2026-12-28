@@ -1,22 +1,38 @@
 import { useSyncExternalStore } from 'react';
+import { IS_DEMO } from './config';
 import { store } from './storage';
 
 // How the app looks, chosen in the settings and kept on this device only, per person:
 //   look:<name>  what this person chose
 //   look         what is shown now: index.html reads it before the first paint, and the login
 //                screen keeps it after a logout
-// It ends up as data-look, data-color and data-theme on <html>; the stylesheets do the rest.
+// It ends up as data-look, data-theme, data-color and so on on <html>; the stylesheets do the rest.
 export interface Look {
   look: 'new' | 'classic'; // classic = the look until 2026.12.3
-  color: 'soft' | 'graphite' | 'green'; // main colour, new look only
   theme: 'auto' | 'light' | 'dark';
+  // the rest is for the new look only
+  color: 'soft' | 'graphite' | 'green' | 'petrol' | 'purple' | 'plum' | 'brick' | 'brown'; // main colour
+  bg: 'fade' | 'plain' | 'wave'; // the page behind everything
+  field: 'light' | 'mid' | 'full'; // how strong the colour of the amount field is
+  cats: 'line' | 'fill'; // categories with an outline or filled
+  shape: 'soft' | 'round' | 'firm'; // corners; firm runs from edge to edge on a phone
 }
 
-const DEFAULT: Look = { look: 'new', color: 'soft', theme: 'auto' };
+// The main colours, the same as --hue in look-new.css.
+export const HUES: Record<Look['color'], string> = {
+  soft: '#4766b8', graphite: '#4a5162', green: '#1d6b4f', petrol: '#1f6f80',
+  purple: '#6a54a8', plum: '#94406f', brick: '#9c4a32', brown: '#7a5a2c',
+};
+
+const DEFAULT: Look = { look: 'new', theme: 'auto', color: 'soft', bg: 'fade', field: 'mid', cats: 'line', shape: 'soft' };
 const ALLOWED: { [K in keyof Look]: readonly Look[K][] } = {
   look: ['new', 'classic'],
-  color: ['soft', 'graphite', 'green'],
   theme: ['auto', 'light', 'dark'],
+  color: Object.keys(HUES) as Look['color'][],
+  bg: ['fade', 'plain', 'wave'],
+  field: ['light', 'mid', 'full'],
+  cats: ['line', 'fill'],
+  shape: ['soft', 'round', 'firm'],
 };
 
 // Anything missing or unknown (an older or a newer version wrote it) becomes the default.
@@ -29,7 +45,10 @@ function read(key: string): Look | null {
       const x = v?.[k];
       return x !== undefined && ALLOWED[k].includes(x as Look[K]) ? (x as Look[K]) : DEFAULT[k];
     };
-    return { look: pick('look'), color: pick('color'), theme: pick('theme') };
+    return {
+      look: pick('look'), theme: pick('theme'), color: pick('color'), bg: pick('bg'),
+      field: pick('field'), cats: pick('cats'), shape: pick('shape'),
+    };
   } catch {
     return null;
   }
@@ -44,13 +63,31 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const bars = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
 const barColors = bars.map((m) => m.content); // [light, dark]
 
+// In the new look the bar continues the page under it: --wash or --wave of look-new.css.
+// The demo keeps its orange bar.
+function barColor(dark: boolean): string {
+  const { look, bg, color } = current;
+  if (IS_DEMO || look === 'classic' || bg === 'plain') return barColors[dark ? 1 : 0];
+  const page = dark ? '#0e1014' : '#f3f4f7';
+  const part = 0.28;
+  const mixed = [1, 3, 5].map((i) => {
+    const at = (hex: string) => parseInt(hex.slice(i, i + 2), 16);
+    return Math.round(at(HUES[color]) * part + at(page) * (1 - part)).toString(16).padStart(2, '0');
+  });
+  return `#${mixed.join('')}`;
+}
+
 function apply(): void {
   const dark = current.theme === 'auto' ? systemDark.matches : current.theme === 'dark';
   const root = document.documentElement.dataset;
   root.look = current.look;
-  root.color = current.color;
   root.theme = dark ? 'dark' : 'light';
-  bars.forEach((m, i) => (m.content = barColors[current.theme === 'auto' ? i : dark ? 1 : 0] ?? m.content));
+  root.color = current.color;
+  root.bg = current.bg;
+  root.field = current.field;
+  root.cats = current.cats;
+  root.shape = current.shape;
+  bars.forEach((m, i) => (m.content = barColor(current.theme === 'auto' ? i === 1 : dark)));
   listeners.forEach((l) => l());
 }
 
