@@ -99,16 +99,16 @@
 .hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-tone: #f3d4e1; --cat-glow: #e679af; } /* pink */
 .hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-tone: #e3e5e6; --cat-glow: #a0a6b1; } /* grey */
 .hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-tone: #d4ddfa; --cat-glow: #879cff; } /* indigo */
-[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #8bc993; --cat-glow: #1f9344; }
-[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #77c1f0; --cat-glow: #0885bd; }
-[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #dcbe73; --cat-glow: #b99212; }
-[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #f19e9b; --cat-glow: #c64e53; }
-[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #c4a8ec; --cat-glow: #8f61c6; }
-[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #e9a678; --cat-glow: #b76312; }
-[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #60ccc5; --cat-glow: #048e8b; }
-[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #e99dbe; --cat-glow: #bc4f87; }
-[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #b3b8bf; --cat-glow: #767d89; }
-[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #a1b4f8; --cat-glow: #5e73d7; }
+[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #a3d9a9; --cat-glow: #1f9344; }
+[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #92d2fb; --cat-glow: #0885bd; }
+[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #ead090; --cat-glow: #b99212; }
+[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #fdb3b0; --cat-glow: #c64e53; }
+[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #d4bcf8; --cat-glow: #8f61c6; }
+[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #f6ba92; --cat-glow: #b76312; }
+[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #82dbd5; --cat-glow: #048e8b; }
+[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #f6b2cf; --cat-glow: #bc4f87; }
+[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #c5c9d1; --cat-glow: #767d89; }
+[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #b6c6ff; --cat-glow: #5e73d7; }
 
 /* ---- buttons ---- */
 [data-look='new'] button {
