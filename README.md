@@ -51,6 +51,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 **Everyday use**
 - ⚡ **Fast entry:** amount, what, date and category, then save. It saves at once and sends in the background.
 - 📷 **Scan a receipt:** the QR code on a Bulgarian fiscal receipt fills the amount and the date. It is read on the phone, no picture is sent.
+- 📄 **A month as a PDF** (admin): every split and every expense, as text, ready to keep or to give to an AI.
 - 🔁 **Templates:** repeating expenses (rent, subscriptions, the bus) become one-tap chips.
 - 🏠 **Mine or family:** every expense is "mine" (the default) or "family". Lists filter by it and reports split the total.
 - 📊 **Monthly reports:** totals by category, by person, and for the whole family.

@@ -1273,6 +1273,12 @@ a.menu-item {
   text-align: center;
 }
 
+/* the month as a PDF */
+.export { display: grid; gap: var(--sp-3); }
+.export p { margin: 0; }
+.export-state { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; }
+.export-button { width: 100%; margin-top: var(--sp-4); }
+
 /* pending strip */
 .pending {
   margin: 0 0 var(--sp-3);

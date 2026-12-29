@@ -57,6 +57,10 @@ After `IDLE_TIMEOUT_MS` (config.ts, 10 min) without pointerdown/keydown/touchsta
 - A template picked after a scan keeps the amount of the receipt.
 - `receipt.ts` and `amount.ts` import nothing, so `npm test` (`scripts/receipt.test.mjs`) runs them with Node alone. Only made-up receipts in the repo, never a real one.
 
+### A month as a PDF (`ExportMonth.tsx`, `report/`)
+
+Admin only, at the end of the summary, always the whole family. `report/month.ts` reads the month's list and six monthly summaries and writes every split and then every expense; it stops if the list and the total differ. `report/pdf.ts` is our own small PDF writer (no dependency), with two cut-down fonts beside it. It loads on the first tap. Two steps on purpose: a phone allows sharing or saving a file only right after a tap. A new field of an expense goes into the last table too.
+
 ### Typing an amount (`AmountInput.tsx`, `amount.ts`)
 
 Digits only, the last two are the cents: `1` is 0,01, `110` is 1,10. A comma changes nothing, a pasted amount is whole (`12` is 12,00). Every amount field uses it, in both looks.

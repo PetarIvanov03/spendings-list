@@ -202,6 +202,15 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     requestAnimationFrame(step);
   }
 
+  // New look: what is wrong goes away by itself or with the first change, softly, like every message.
+  const lastError = useRef('');
+  if (error) lastError.current = error;
+  useEffect(() => {
+    if (!error || !newLook) return;
+    const t = window.setTimeout(() => setError(''), 5000);
+    return () => window.clearTimeout(t);
+  }, [error, newLook]);
+
   useEffect(() => savePending(user.name, pending), [pending, user.name]);
   useEffect(() => () => [...timers.current, doneTimer.current].forEach((t) => window.clearTimeout(t)), []);
 
@@ -393,6 +402,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
                 onChange={(v) => {
                   setCounting(null);
                   setPrice(v);
+                  setError('');
                   setNote('');
                 }}
               />
@@ -422,7 +432,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               autoComplete="off"
               placeholder="Какво купи?"
               value={item}
-              onChange={(e) => setItem(e.target.value)}
+              onChange={(e) => { setItem(e.target.value); setError(''); }}
             />
             </div>
 
@@ -435,7 +445,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
                   type="date"
                   aria-label="Дата"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => { setDate(e.target.value); setError(''); }}
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker?.(); // desktop browsers: open the picker on click
@@ -457,12 +467,12 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             ) : categories.length === 0 ? (
               <p className="muted">Няма активни категории.</p>
             ) : (
-              <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); }} labelledBy="cat-label" grid />
+              <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); setError(''); }} labelledBy="cat-label" grid />
             )}
             </div>
 
             <div className="save-bar">
-              <p className="error" role="alert">{error}</p>
+              <p className={error ? 'error' : 'error off'} role="alert">{error || (newLook && lastError.current)}</p>
               <button type="submit" className={justSaved ? 'primary save done' : 'primary save'}>
                 <span className="save-label">Запази</span>
                 <span className="save-done" aria-hidden="true"><IconCheck size={20} /> Записано</span>
