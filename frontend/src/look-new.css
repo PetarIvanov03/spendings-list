@@ -31,6 +31,8 @@
 @property --danger-soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --danger-solid { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --on-danger { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --tint-line { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --wash { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --wave { syntax: '<color>'; inherits: true; initial-value: #808080; }
 
@@ -41,7 +43,8 @@
     --accent-hover 380ms ease, --accent-soft 380ms ease, --on-accent 380ms ease, --accent-line 380ms ease,
     --hue 380ms ease, --success 380ms ease, --success-soft 380ms ease, --warning 380ms ease,
     --warning-soft 380ms ease, --danger 380ms ease, --danger-soft 380ms ease, --danger-solid 380ms ease,
-    --on-danger 380ms ease, --wash 380ms ease, --wave 380ms ease;
+    --on-danger 380ms ease, --wash 380ms ease, --wave 380ms ease, --tint 380ms ease,
+    --tint-line 380ms ease;
 }
 
 [data-look='new'] {
@@ -83,27 +86,28 @@
 [data-look='new'][data-theme='dark'][data-color='green'] { --family: #b4caff; --family-soft: #1d2a4d; --family-line: #6f8fdc; }
 
 /* Category colours, by the place of the category's color in the palette (format.ts hueClass):
-   outline / stripe / bar, fill of the chosen one, glow behind the amount. */
-.hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-glow: #49bd6c; } /* green */
-.hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-glow: #32afe6; } /* blue */
-.hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-glow: #e2bb3a; } /* yellow */
-.hue-3 { --cat-line: #e07876; --cat-fill: #ffe4e2; --cat-glow: #ef787b; } /* red */
-.hue-4 { --cat-line: #ac86dd; --cat-fill: #f0e6ff; --cat-glow: #b88bef; } /* purple */
-.hue-5 { --cat-line: #d88445; --cat-fill: #ffe6d6; --cat-glow: #e18c3a; } /* orange */
-.hue-6 { --cat-line: #04b2ac; --cat-fill: #cff4f1; --cat-glow: #2eb8b3; } /* teal */
-.hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-glow: #e679af; } /* pink */
-.hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-glow: #a0a6b1; } /* grey */
-.hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-glow: #879cff; } /* indigo */
-[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-glow: #1f9344; }
-[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-glow: #0885bd; }
-[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-glow: #b99212; }
-[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-glow: #c64e53; }
-[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-glow: #8f61c6; }
-[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-glow: #b76312; }
-[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-glow: #048e8b; }
-[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-glow: #bc4f87; }
-[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-glow: #767d89; }
-[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-glow: #5e73d7; }
+   outline / stripe / bar, fill of the chosen one with an outline, glow behind the amount,
+   and the calm fill of the buttons: between a pastel and a full colour, never bright in dark. */
+.hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-tone: #d2ecd5; --cat-glow: #49bd6c; } /* green */
+.hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-tone: #cce5f7; --cat-glow: #32afe6; } /* blue */
+.hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-tone: #fbecc8; --cat-glow: #e2bb3a; } /* yellow */
+.hue-3 { --cat-line: #e07876; --cat-fill: #ffe4e2; --cat-tone: #f8d3d1; --cat-glow: #ef787b; } /* red */
+.hue-4 { --cat-line: #ac86dd; --cat-fill: #f0e6ff; --cat-tone: #e2d7f2; --cat-glow: #b88bef; } /* purple */
+.hue-5 { --cat-line: #d88445; --cat-fill: #ffe6d6; --cat-tone: #fee0cc; --cat-glow: #e18c3a; } /* orange */
+.hue-6 { --cat-line: #04b2ac; --cat-fill: #cff4f1; --cat-tone: #cae7e5; --cat-glow: #2eb8b3; } /* teal */
+.hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-tone: #f3d4e1; --cat-glow: #e679af; } /* pink */
+.hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-tone: #e3e5e6; --cat-glow: #a0a6b1; } /* grey */
+.hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-tone: #d4ddfa; --cat-glow: #879cff; } /* indigo */
+[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #365d3c; --cat-glow: #1f9344; }
+[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #285875; --cat-glow: #0885bd; }
+[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #685626; --cat-glow: #b99212; }
+[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #744241; --cat-glow: #c64e53; }
+[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #5a4972; --cat-glow: #8f61c6; }
+[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #70482b; --cat-glow: #b76312; }
+[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #135f5b; --cat-glow: #048e8b; }
+[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #704256; --cat-glow: #bc4f87; }
+[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #4d535d; --cat-glow: #767d89; }
+[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #455079; --cat-glow: #5e73d7; }
 
 /* ---- buttons ---- */
 [data-look='new'] button {
@@ -220,8 +224,8 @@
   --cat-glow: var(--hue);
 }
 
-[data-field='light'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 3%, var(--surface-1)); --field-b: color-mix(in srgb, var(--cat-glow) 25%, var(--surface-1)); }
-[data-field='mid'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 24%, var(--surface-1)); --field-b: color-mix(in srgb, var(--cat-glow) 50%, var(--surface-1)); }
+[data-field='light'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 3%, var(--card)); --field-b: color-mix(in srgb, var(--cat-glow) 25%, var(--card)); }
+[data-field='mid'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 24%, var(--card)); --field-b: color-mix(in srgb, var(--cat-glow) 50%, var(--card)); }
 [data-field='full'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 50%, #172038); --field-b: color-mix(in srgb, var(--cat-glow) 36%, #121a30); }
 [data-field='full'] :is(.hero, .entry:not([class*='hue-'])) { --field-a: var(--hue); --field-b: color-mix(in srgb, var(--hue) 74%, #0b1230); }
 
@@ -342,9 +346,9 @@
     background-color var(--dur-base) var(--ease-out), border-radius 400ms var(--soft);
 }
 
-[data-cats='fill'] .chip {
-  background: var(--cat-fill);
-  box-shadow: inset 0 0 0 1.75px color-mix(in srgb, var(--cat-line) 40%, transparent);
+[data-look='new'][data-cats='fill'] .chip {
+  background: var(--cat-tone);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 [data-look='new'] .chip.selected {
@@ -354,6 +358,8 @@
   box-shadow: inset 0 0 0 3.5px var(--cat-line);
   transform: scale(1.045);
 }
+
+[data-look='new'][data-cats='fill'] .chip.selected { background: var(--cat-tone); }
 
 [data-look='new'] .chip:active:not(:disabled) {
   opacity: 1;
@@ -651,20 +657,50 @@
   color: var(--accent);
 }
 
-/* ---- the page behind everything: a soft fade of the main colour, a wave, or nothing ----
-   Fixed, and the bars that stick to the top draw the same picture at their own place, so there is
-   no edge between them and the page. */
+/* ---- the page behind everything: a soft fade, a wave, or nothing ----
+   Its colour is --tone, chosen apart from the main one (--hue: buttons, the amount field, what is
+   on). Page, panels, their titles, bars and lines are the same colour in different strengths; the
+   greys they are mixed with are those of styles.css. --card is the ground of the amount field.
+   The page is fixed, and the bars that stick to the top draw the same picture at their own place,
+   so there is no edge between them and the page. */
+[data-look='new'][data-tone='soft'] { --tone: #4766b8; }
+[data-look='new'][data-tone='graphite'] { --tone: #4a5162; }
+[data-look='new'][data-tone='green'] { --tone: #1d6b4f; }
+[data-look='new'][data-tone='petrol'] { --tone: #1f6f80; }
+[data-look='new'][data-tone='purple'] { --tone: #6a54a8; }
+[data-look='new'][data-tone='plum'] { --tone: #94406f; }
+[data-look='new'][data-tone='brick'] { --tone: #9c4a32; }
+[data-look='new'][data-tone='brown'] { --tone: #7a5a2c; }
+
 [data-look='new'] {
+  --card: #ffffff;
+  --surface-0: color-mix(in srgb, var(--tone) 6%, #f3f4f7);
+  --surface-1: color-mix(in srgb, var(--tone) 4%, #ffffff);
+  --surface-2: color-mix(in srgb, var(--tone) 6%, #eceef3);
+  --surface-3: color-mix(in srgb, var(--tone) 10%, #dfe2ea);
+  --line: color-mix(in srgb, var(--tone) 14%, #d6dae3);
+  --tint: color-mix(in srgb, var(--tone) 12%, #ffffff);
+  --tint-line: color-mix(in srgb, var(--tone) 24%, #d6dae3);
   --wash: var(--surface-0);
   --wave: transparent;
-  --tint: color-mix(in srgb, var(--hue) 7%, var(--surface-1));
-  --tint-line: color-mix(in srgb, var(--hue) 20%, var(--line));
   --page: linear-gradient(var(--wave), var(--wave)), linear-gradient(180deg, var(--wash), var(--surface-0));
 }
 
-[data-look='new'][data-theme='dark'] { --tint: color-mix(in srgb, var(--hue) 16%, var(--surface-1)); }
-[data-look='new'][data-bg='fade'] { --wash: color-mix(in srgb, var(--hue) 28%, var(--surface-0)); }
-[data-look='new'][data-bg='wave'] { --wave: color-mix(in srgb, var(--hue) 28%, var(--surface-0)); }
+[data-look='new'][data-theme='dark'] {
+  --card: #171a20;
+  --surface-0: color-mix(in srgb, var(--tone) 8%, #0e1014);
+  --surface-1: color-mix(in srgb, var(--tone) 13%, #171a20);
+  --surface-2: color-mix(in srgb, var(--tone) 14%, #20242c);
+  --surface-3: color-mix(in srgb, var(--tone) 16%, #2a2f39);
+  --line: color-mix(in srgb, var(--tone) 20%, #2d333e);
+  --tint: color-mix(in srgb, var(--tone) 26%, #171a20);
+  --tint-line: color-mix(in srgb, var(--tone) 30%, #2d333e);
+}
+
+[data-look='new'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
+[data-look='new'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
+[data-look='new'][data-theme='dark'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 28%, #0e1014); }
+[data-look='new'][data-theme='dark'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 28%, #0e1014); }
 
 [data-look='new'] .shell {
   isolation: isolate;

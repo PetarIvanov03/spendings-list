@@ -67,7 +67,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 - 🧷 **No duplicates:** a lost response or a retry never saves an expense twice.
 - 📶 **Offline-tolerant:** expenses added offline wait in a queue and go out when the connection returns.
 - ⏱️ **Auto logout** after 10 minutes of inactivity, on this device only.
-- 🎨 **Calm UI:** light and dark theme (as the phone, or chosen by hand), eight main colours, a choice of background, amount field, categories and shape, and a switch back to the previous look, kept per person on the device, WCAG AA contrast, motion that respects `prefers-reduced-motion`.
+- 🎨 **Calm UI:** light and dark theme (as the phone, or chosen by hand), eight colours for the buttons and, apart from them, for the background, a choice of background style, amount field, categories and shape, and a switch back to the previous look, kept per person on the device, WCAG AA contrast, motion that respects `prefers-reduced-motion`.
 
 ## 👥 Roles
 

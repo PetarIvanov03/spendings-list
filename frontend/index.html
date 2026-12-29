@@ -15,9 +15,10 @@
         root.look = v.look === 'classic' ? 'classic' : 'new';
         function pick(name, others, first) { root[name] = others.indexOf(v[name]) < 0 ? first : v[name]; }
         pick('color', ['graphite', 'green', 'petrol', 'purple', 'plum', 'brick', 'brown'], 'soft');
+        root.tone = v.tone || root.color;
         pick('bg', ['plain', 'wave'], 'fade');
         pick('field', ['light', 'full'], 'mid');
-        pick('cats', ['fill'], 'line');
+        pick('cats', ['outline'], 'fill');
         pick('shape', ['round', 'firm'], 'soft');
         root.theme = v.theme === 'dark' || (v.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
       })();
