@@ -8,6 +8,7 @@ import { useOnline } from './online';
 import { useToast } from './toast';
 import type { Category, Template } from './types';
 import { useFetch } from './useFetch';
+import { useDesktop } from './useMediaQuery';
 import { runWrite } from './write';
 
 export interface TemplateDraft {
@@ -35,6 +36,7 @@ export function TemplateForm({ draft, categories, onSaved, onDeleted }: {
 }) {
   const online = useOnline();
   const toast = useToast();
+  const desktop = useDesktop(); // on a phone nothing has the focus until a tap
   const [title, setTitle] = useState(draft.title);
   const [category, setCategory] = useState(draft.category);
   const [amount, setAmount] = useState(draft.amount);
@@ -81,7 +83,7 @@ export function TemplateForm({ draft, categories, onSaved, onDeleted }: {
     <form onSubmit={save} noValidate>
       <div className="sheet-scroll">
       <label htmlFor="t-title">Описание</label>
-      <input id="t-title" type="text" maxLength={100} autoComplete="off" autoFocus={!draft.title} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input id="t-title" type="text" maxLength={100} autoComplete="off" autoFocus={desktop && !draft.title} value={title} onChange={(e) => setTitle(e.target.value)} />
       <label htmlFor="t-amount">Сума (€), по избор</label>
       <AmountInput
         id="t-amount"
