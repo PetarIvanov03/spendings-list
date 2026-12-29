@@ -1,6 +1,7 @@
 // The QR code on a Bulgarian fiscal receipt (Ordinance N-18) is one line of text, five fields
 // separated by "*": fiscal memory number, receipt number, date, time, total. For example
 // (made up): 02517985*0000085*2026-12-28*18:42:10*23.45
+// Some shops have letters in the first field and 16 digits in the second, so both stay text.
 // There is nothing about the shop or the items, and a refund looks like a purchase.
 // No imports here, so that scripts/receipt.test.mjs can run it as it is.
 export interface Receipt {
@@ -21,7 +22,7 @@ export function parseReceipt(text: string): Receipt | null {
   const parts = text.trim().split('*').map((p) => p.trim());
   if (parts.length !== 5) return null;
   const [memory, number, date, time, total] = parts;
-  if (!/^[A-Za-z0-9]{6,12}$/.test(memory) || !/^\d{1,10}$/.test(number)) return null;
+  if (!/^[A-Za-z0-9]{6,12}$/.test(memory) || !/^\d+$/.test(number)) return null;
   if (!isRealDate(date) || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) return null;
   if (!/^\d+([.,]\d{1,2})?$/.test(total)) return null;
   const amount = Number(total.replace(',', '.'));

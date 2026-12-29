@@ -14,6 +14,14 @@ test('reads the amount and the date', () => {
   assert.equal(parseReceipt('02517985*85*2026-12-28*18:42:10*7,5')?.amount, 7.5);
 });
 
+// Some shops print a "системен бон": letters in the memory number, a long receipt number.
+test('reads a receipt with a long number and keeps its zeros', () => {
+  assert.deepEqual(parseReceipt('ABCD000123*0000000000001234*2026-12-28*09:15:20*4.56'), {
+    id: 'ABCD000123*0000000000001234*2026-12-28*09:15:20', date: '2026-12-28', amount: 4.56,
+  });
+  assert.equal(parseReceipt('ABCD000123*00000000000012X4*2026-12-28*09:15:20*4.56'), null);
+});
+
 test('refuses other QR codes', () => {
   for (const text of ['', 'https://example.com/menu', 'WIFI:S:home;T:WPA;P:x;;', 'a*b*c*d*e', `${GOOD}*1`, '1*2*3*4']) {
     assert.equal(parseReceipt(text), null, text);
