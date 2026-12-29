@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AmountInput } from './AmountInput';
 import { ApiError, call, newClientId } from './api';
 import type { Session } from './auth';
 import { invalidateDataCaches } from './cache';
@@ -255,7 +256,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     e.preventDefault();
     const amount = parsePrice(price);
     const text = item.trim();
-    if (amount === null) return setError('Въведи валидна сума (над 0, до 2 цифри след запетаята).');
+    if (amount === null) return setError('Въведи сума над 0.');
     if (!text) return setError('Въведи какво е.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Избери дата.');
     if (!category) return setError('Избери категория.');
@@ -382,20 +383,16 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             <div className={categoryColor ? `entry ${hueClass(categoryColor)}` : 'entry'}>
             <div className="amount-field">
               <label htmlFor="price" className="sr-only">Сума (€)</label>
-              <input
+              <AmountInput
                 id="price"
                 ref={priceRef}
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                autoFocus
+                autoFocus={desktop || !newLook}
                 placeholder="0,00"
                 style={{ width: `${Math.max((counting ?? price).length, 4) + 0.5}ch` }}
                 value={counting ?? price}
-                onChange={(e) => {
-                  if (!/^\d*[.,]?\d{0,2}$/.test(e.target.value)) return;
+                onChange={(v) => {
                   setCounting(null);
-                  setPrice(e.target.value);
+                  setPrice(v);
                   setNote('');
                 }}
               />

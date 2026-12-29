@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AmountInput } from './AmountInput';
 import { call } from './api';
 import { CategoryChips, ConfirmDialog, Empty, ErrorBox, FamilySwitch, Loading, Notice, Sheet } from './components';
 import { formatEur, parsePrice, priceToInput } from './format';
@@ -82,16 +83,11 @@ export function TemplateForm({ draft, categories, onSaved, onDeleted }: {
       <label htmlFor="t-title">Описание</label>
       <input id="t-title" type="text" maxLength={100} autoComplete="off" autoFocus={!draft.title} value={title} onChange={(e) => setTitle(e.target.value)} />
       <label htmlFor="t-amount">Сума (€), по избор</label>
-      <input
+      <AmountInput
         id="t-amount"
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
         placeholder="—"
         value={amount}
-        onChange={(e) => {
-          if (/^\d*[.,]?\d{0,2}$/.test(e.target.value)) setAmount(e.target.value);
-        }}
+        onChange={setAmount}
       />
       <span className="label">За кого</span>
       <FamilySwitch family={family} onChange={setFamily} />

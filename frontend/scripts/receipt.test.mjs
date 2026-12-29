@@ -2,6 +2,7 @@
 // Made-up receipts only: the repo is public.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { pasteAmount, typeAmount } from '../src/amount.ts';
 import { inLeva, parseReceipt, savedReceipts, withReceipt } from '../src/receipt.ts';
 
 const GOOD = '02517985*0000085*2026-12-28*18:42:10*23.45';
@@ -45,4 +46,14 @@ test('remembers the last 200 receipts, each once', () => {
   assert.equal(list.includes('r0'), false);
   assert.deepEqual(savedReceipts('broken'), []);
   assert.deepEqual(savedReceipts('{"a":1}'), []);
+});
+
+test('an amount is typed from the cents', () => {
+  const typed = (keys) => [...keys].reduce((v, k) => typeAmount(k === '<' ? v.slice(0, -1) : v + k), '');
+  assert.deepEqual(['1', '11', '110', '1250', '12,50'].map(typed), ['0,01', '0,11', '1,10', '12,50', '12,50']);
+  assert.deepEqual(['110<', '110<<', '110<<<', '0', ',', '123456789'].map(typed), ['0,11', '0,01', '', '', '', '12345,67']);
+});
+
+test('a pasted amount is whole', () => {
+  assert.deepEqual(['12', '12,5', '1 234.50 €', 'abc'].map(pasteAmount), ['12,00', '12,50', '1234,50', '']);
 });

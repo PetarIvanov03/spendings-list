@@ -214,7 +214,7 @@
   border: 1px solid color-mix(in srgb, var(--cat-glow) 38%, var(--line));
   border-radius: var(--radius-lg);
   background: linear-gradient(165deg, var(--field-a), var(--field-b));
-  box-shadow: none;
+  box-shadow: var(--lift);
   transition: --field-a 420ms ease, --field-b 420ms ease, border-color 300ms ease, box-shadow var(--dur-fast) var(--ease-out),
     border-radius 400ms var(--soft), margin 400ms var(--soft);
 }
@@ -254,8 +254,7 @@
 }
 
 [data-look='new'] .entry:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: color-mix(in srgb, var(--cat-glow) 70%, var(--line)); /* quiet: the cursor shows where one types */
 }
 
 [data-look='new'] .entry .amount-field {
@@ -341,21 +340,21 @@
   color: var(--text);
   font-size: var(--fs-md);
   line-height: 1.12;
-  box-shadow: inset 0 0 0 1.75px var(--cat-line); /* a shadow: a thicker one never moves the text */
+  box-shadow: inset 0 0 0 1.75px var(--cat-line), var(--lift-chip); /* a shadow: a thicker one never moves the text */
   transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-base) var(--ease-out),
     background-color var(--dur-base) var(--ease-out), border-radius 400ms var(--soft);
 }
 
 [data-look='new'][data-cats='fill'] .chip {
   background: var(--cat-tone);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent), var(--lift-chip);
 }
 
 [data-look='new'] .chip.selected {
   z-index: 1;
   background: var(--cat-fill);
   font-weight: 600;
-  box-shadow: inset 0 0 0 3.5px var(--cat-line);
+  box-shadow: inset 0 0 0 3.5px var(--cat-line), var(--lift-chip);
   transform: scale(1.045);
 }
 
@@ -737,6 +736,7 @@
 
 /* ---- buttons in the main colour itself, with white text, in both themes ---- */
 [data-look='new'] .primary,
+[data-look='new'] .primary:is(:hover, :active):not(:disabled),
 [data-look='new'] .key-ok {
   border-color: transparent;
   background: linear-gradient(160deg, color-mix(in srgb, var(--hue) 94%, #ffffff), color-mix(in srgb, var(--hue) 80%, #0b1230)) border-box;
@@ -765,6 +765,7 @@
   border: 1px solid var(--tint-line);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
+  box-shadow: var(--lift);
   transition: border-radius 400ms var(--soft), margin 400ms var(--soft);
 }
 
@@ -945,6 +946,25 @@
 @keyframes drop-in { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes drop-out { to { opacity: 0; transform: translateY(-8px); } }
 
+/* ---- light shadows, three heights: buttons with a category, panels, what floats over them ---- */
+[data-look='new'] {
+  --lift-chip: 0 1px 2px rgba(20, 28, 60, 0.1);
+  --lift: 0 1px 2px rgba(20, 28, 60, 0.06), 0 4px 14px rgba(20, 28, 60, 0.08);
+  --lift-float: 0 2px 5px rgba(20, 28, 60, 0.14), 0 8px 22px rgba(20, 28, 60, 0.2);
+  --lift-bar: 0 -1px 2px rgba(20, 28, 60, 0.04), 0 -6px 18px rgba(20, 28, 60, 0.07);
+}
+
+[data-look='new'][data-theme='dark'] {
+  --lift-chip: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.32);
+  --lift-float: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.5);
+  --lift-bar: 0 -6px 20px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='new'] .card { box-shadow: var(--lift); }
+[data-look='new'] .page :is(.filter-row .filter-chip, .date-pill, .dd-trigger) { box-shadow: var(--lift-chip); }
+[data-look='new'] .save-bar .save { box-shadow: var(--lift-float); }
+
 /* ---- shape ---- */
 [data-look='new'] .sheet { background: var(--surface-1); }
 [data-look='new'][data-shape='round'] { --radius-sm: 12px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px; }
@@ -952,27 +972,38 @@
 [data-look='new'][data-shape='firm'] .chip { border-radius: 5px; }
 [data-look='new'][data-shape='firm'] :is(.row-dot, .bar-track, .bar-fill) { border-radius: 2px; }
 
-/* the end of the page fades under the save button instead of being cut by a line */
+/* the save button floats over the categories, with nothing behind it */
 @media (max-width: 959px) {
   [data-look='new'] .page.add {
     padding-top: 12px;
-    padding-bottom: 82px; /* the save bar, less the space under the tab bar's padding */
+    padding-bottom: 78px; /* the save bar, less the space under the tab bar's padding */
   }
+
+  [data-look='new'] .tabbar { box-shadow: var(--lift-bar); }
 
   [data-look='new'] .save-bar {
+    padding-bottom: var(--sp-2);
     border: 0;
+    background: none;
+    pointer-events: none; /* only the button is there */
+    animation: bar-in 260ms ease backwards;
   }
 
-  [data-look='new'] .save-bar::before {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    left: 0;
-    height: 26px;
-    background: linear-gradient(transparent, var(--surface-0));
-    pointer-events: none;
+  [data-look='new'] .save-bar .save { pointer-events: auto; }
+
+  [data-look='new'] .save-bar .error:not(:empty) {
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--radius-md);
+    background: var(--danger-soft);
+    box-shadow: var(--lift);
   }
+
+  /* Coming from another tab the parts slide, not the page: a page that moves takes the fixed
+     save button with it, and it jumps to its place at the end. */
+  [data-look='new'] .content .page.add { animation: none; }
+  [data-look='new'] .page.add :is(.add-side, .slot, form > :not(.save-bar)) { animation: screen-side var(--dur-slow) var(--ease-out) backwards; }
+  [data-look='new'] .content.from-left .page.add { --from: -18px; }
+  @keyframes bar-in { from { opacity: 0; } }
 
   /* firm: everything runs to the edges of the phone, so no sharp corner stands next to them;
      no side borders, and the lines above and below fade out towards the edges */
