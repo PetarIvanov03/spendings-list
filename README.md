@@ -51,6 +51,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 **Everyday use**
 - ⚡ **Fast entry:** amount, what, date and category, then save. It saves at once and sends in the background.
 - 📷 **Scan a receipt:** the QR code on a Bulgarian fiscal receipt fills the amount and the date. It is read on the phone, no picture is sent.
+- 📄 **A month as a PDF** (admin): every split and every expense, as text, ready to keep or to give to an AI.
 - 🔁 **Templates:** repeating expenses (rent, subscriptions, the bus) become one-tap chips.
 - 🏠 **Mine or family:** every expense is "mine" (the default) or "family". Lists filter by it and reports split the total.
 - 📊 **Monthly reports:** totals by category, by person, and for the whole family.
@@ -67,7 +68,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 - 🧷 **No duplicates:** a lost response or a retry never saves an expense twice.
 - 📶 **Offline-tolerant:** expenses added offline wait in a queue and go out when the connection returns.
 - ⏱️ **Auto logout** after 10 minutes of inactivity, on this device only.
-- 🎨 **Calm UI:** light and dark theme (as the phone, or chosen by hand), eight main colours, a choice of background, amount field, categories and shape, and a switch back to the previous look, kept per person on the device, WCAG AA contrast, motion that respects `prefers-reduced-motion`.
+- 🎨 **Calm UI:** light and dark theme (as the phone, or chosen by hand), eight colours for the buttons and, apart from them, for the background, a choice of background style, amount field, categories and shape, and a switch back to the previous look, kept per person on the device, WCAG AA contrast, motion that respects `prefers-reduced-motion`.
 
 ## 👥 Roles
 

@@ -31,6 +31,8 @@
 @property --danger-soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --danger-solid { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --on-danger { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --tint-line { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --wash { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @property --wave { syntax: '<color>'; inherits: true; initial-value: #808080; }
 
@@ -41,7 +43,8 @@
     --accent-hover 380ms ease, --accent-soft 380ms ease, --on-accent 380ms ease, --accent-line 380ms ease,
     --hue 380ms ease, --success 380ms ease, --success-soft 380ms ease, --warning 380ms ease,
     --warning-soft 380ms ease, --danger 380ms ease, --danger-soft 380ms ease, --danger-solid 380ms ease,
-    --on-danger 380ms ease, --wash 380ms ease, --wave 380ms ease;
+    --on-danger 380ms ease, --wash 380ms ease, --wave 380ms ease, --tint 380ms ease,
+    --tint-line 380ms ease;
 }
 
 [data-look='new'] {
@@ -83,27 +86,29 @@
 [data-look='new'][data-theme='dark'][data-color='green'] { --family: #b4caff; --family-soft: #1d2a4d; --family-line: #6f8fdc; }
 
 /* Category colours, by the place of the category's color in the palette (format.ts hueClass):
-   outline / stripe / bar, fill of the chosen one, glow behind the amount. */
-.hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-glow: #49bd6c; } /* green */
-.hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-glow: #32afe6; } /* blue */
-.hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-glow: #e2bb3a; } /* yellow */
-.hue-3 { --cat-line: #e07876; --cat-fill: #ffe4e2; --cat-glow: #ef787b; } /* red */
-.hue-4 { --cat-line: #ac86dd; --cat-fill: #f0e6ff; --cat-glow: #b88bef; } /* purple */
-.hue-5 { --cat-line: #d88445; --cat-fill: #ffe6d6; --cat-glow: #e18c3a; } /* orange */
-.hue-6 { --cat-line: #04b2ac; --cat-fill: #cff4f1; --cat-glow: #2eb8b3; } /* teal */
-.hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-glow: #e679af; } /* pink */
-.hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-glow: #a0a6b1; } /* grey */
-.hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-glow: #879cff; } /* indigo */
-[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-glow: #1f9344; }
-[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-glow: #0885bd; }
-[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-glow: #b99212; }
-[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-glow: #c64e53; }
-[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-glow: #8f61c6; }
-[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-glow: #b76312; }
-[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-glow: #048e8b; }
-[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-glow: #bc4f87; }
-[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-glow: #767d89; }
-[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-glow: #5e73d7; }
+   outline / stripe / bar, fill of the chosen one with an outline, glow behind the amount,
+   and the calm fill of the buttons: between a pastel and a full colour, in dark light and fresh on a nearly black
+   ground, with dark text (--cat-ink). */
+.hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-tone: #d2ecd5; --cat-glow: #49bd6c; } /* green */
+.hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-tone: #cce5f7; --cat-glow: #32afe6; } /* blue */
+.hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-tone: #fbecc8; --cat-glow: #e2bb3a; } /* yellow */
+.hue-3 { --cat-line: #e07876; --cat-fill: #ffe4e2; --cat-tone: #f8d3d1; --cat-glow: #ef787b; } /* red */
+.hue-4 { --cat-line: #ac86dd; --cat-fill: #f0e6ff; --cat-tone: #e2d7f2; --cat-glow: #b88bef; } /* purple */
+.hue-5 { --cat-line: #d88445; --cat-fill: #ffe6d6; --cat-tone: #fee0cc; --cat-glow: #e18c3a; } /* orange */
+.hue-6 { --cat-line: #04b2ac; --cat-fill: #cff4f1; --cat-tone: #cae7e5; --cat-glow: #2eb8b3; } /* teal */
+.hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-tone: #f3d4e1; --cat-glow: #e679af; } /* pink */
+.hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-tone: #e3e5e6; --cat-glow: #a0a6b1; } /* grey */
+.hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-tone: #d4ddfa; --cat-glow: #879cff; } /* indigo */
+[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #a3d9a9; --cat-glow: #1f9344; }
+[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #92d2fb; --cat-glow: #0885bd; }
+[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #ead090; --cat-glow: #b99212; }
+[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #fdb3b0; --cat-glow: #c64e53; }
+[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #d4bcf8; --cat-glow: #8f61c6; }
+[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #f6ba92; --cat-glow: #b76312; }
+[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #82dbd5; --cat-glow: #048e8b; }
+[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #f6b2cf; --cat-glow: #bc4f87; }
+[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #c5c9d1; --cat-glow: #767d89; }
+[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #b6c6ff; --cat-glow: #5e73d7; }
 
 /* ---- buttons ---- */
 [data-look='new'] button {
@@ -210,7 +215,7 @@
   border: 1px solid color-mix(in srgb, var(--cat-glow) 38%, var(--line));
   border-radius: var(--radius-lg);
   background: linear-gradient(165deg, var(--field-a), var(--field-b));
-  box-shadow: none;
+  box-shadow: var(--lift);
   transition: --field-a 420ms ease, --field-b 420ms ease, border-color 300ms ease, box-shadow var(--dur-fast) var(--ease-out),
     border-radius 400ms var(--soft), margin 400ms var(--soft);
 }
@@ -220,8 +225,8 @@
   --cat-glow: var(--hue);
 }
 
-[data-field='light'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 3%, var(--surface-1)); --field-b: color-mix(in srgb, var(--cat-glow) 25%, var(--surface-1)); }
-[data-field='mid'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 24%, var(--surface-1)); --field-b: color-mix(in srgb, var(--cat-glow) 50%, var(--surface-1)); }
+[data-field='light'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 3%, var(--card)); --field-b: color-mix(in srgb, var(--cat-glow) 25%, var(--card)); }
+[data-field='mid'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 24%, var(--card)); --field-b: color-mix(in srgb, var(--cat-glow) 50%, var(--card)); }
 [data-field='full'] :is(.entry, .hero) { --field-a: color-mix(in srgb, var(--cat-glow) 50%, #172038); --field-b: color-mix(in srgb, var(--cat-glow) 36%, #121a30); }
 [data-field='full'] :is(.hero, .entry:not([class*='hue-'])) { --field-a: var(--hue); --field-b: color-mix(in srgb, var(--hue) 74%, #0b1230); }
 
@@ -250,8 +255,7 @@
 }
 
 [data-look='new'] .entry:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: color-mix(in srgb, var(--cat-glow) 70%, var(--line)); /* quiet: the cursor shows where one types */
 }
 
 [data-look='new'] .entry .amount-field {
@@ -337,23 +341,27 @@
   color: var(--text);
   font-size: var(--fs-md);
   line-height: 1.12;
-  box-shadow: inset 0 0 0 1.75px var(--cat-line); /* a shadow: a thicker one never moves the text */
+  box-shadow: inset 0 0 0 1.75px var(--cat-line), var(--lift-chip); /* a shadow: a thicker one never moves the text */
   transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-base) var(--ease-out),
     background-color var(--dur-base) var(--ease-out), border-radius 400ms var(--soft);
 }
 
-[data-cats='fill'] .chip {
-  background: var(--cat-fill);
-  box-shadow: inset 0 0 0 1.75px color-mix(in srgb, var(--cat-line) 40%, transparent);
+[data-look='new'][data-cats='fill'] .chip {
+  background: var(--cat-tone);
+  color: var(--cat-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent), var(--lift-chip);
 }
 
 [data-look='new'] .chip.selected {
   z-index: 1;
   background: var(--cat-fill);
   font-weight: 600;
-  box-shadow: inset 0 0 0 3.5px var(--cat-line);
+  box-shadow: inset 0 0 0 3.5px var(--cat-line), var(--lift-chip);
   transform: scale(1.045);
 }
+
+[data-look='new'][data-cats='fill'] .chip.selected { background: var(--cat-tone); }
+[data-look='new'][data-theme='dark'][data-cats='fill'] .chip.selected { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4.5px var(--text); } /* a ring in its own colour does not show on it */
 
 [data-look='new'] .chip:active:not(:disabled) {
   opacity: 1;
@@ -651,20 +659,52 @@
   color: var(--accent);
 }
 
-/* ---- the page behind everything: a soft fade of the main colour, a wave, or nothing ----
-   Fixed, and the bars that stick to the top draw the same picture at their own place, so there is
-   no edge between them and the page. */
+/* ---- the page behind everything: a soft fade, a wave, or nothing ----
+   Its colour is --tone, chosen apart from the main one (--hue: buttons, the amount field, what is
+   on). Page, panels, their titles, bars and lines are the same colour in different strengths; the
+   greys they are mixed with are those of styles.css. --card is the ground of the amount field.
+   The page is fixed, and the bars that stick to the top draw the same picture at their own place,
+   so there is no edge between them and the page. */
+[data-look='new'][data-tone='soft'] { --tone: #4766b8; }
+[data-look='new'][data-tone='graphite'] { --tone: #4a5162; }
+[data-look='new'][data-tone='green'] { --tone: #1d6b4f; }
+[data-look='new'][data-tone='petrol'] { --tone: #1f6f80; }
+[data-look='new'][data-tone='purple'] { --tone: #6a54a8; }
+[data-look='new'][data-tone='plum'] { --tone: #94406f; }
+[data-look='new'][data-tone='brick'] { --tone: #9c4a32; }
+[data-look='new'][data-tone='brown'] { --tone: #7a5a2c; }
+
 [data-look='new'] {
+  --card: #ffffff;
+  --cat-ink: var(--text);
+  --surface-0: color-mix(in srgb, var(--tone) 6%, #f3f4f7);
+  --surface-1: color-mix(in srgb, var(--tone) 4%, #ffffff);
+  --surface-2: color-mix(in srgb, var(--tone) 6%, #eceef3);
+  --surface-3: color-mix(in srgb, var(--tone) 10%, #dfe2ea);
+  --line: color-mix(in srgb, var(--tone) 14%, #d6dae3);
+  --tint: color-mix(in srgb, var(--tone) 12%, #ffffff);
+  --tint-line: color-mix(in srgb, var(--tone) 24%, #d6dae3);
   --wash: var(--surface-0);
   --wave: transparent;
-  --tint: color-mix(in srgb, var(--hue) 7%, var(--surface-1));
-  --tint-line: color-mix(in srgb, var(--hue) 20%, var(--line));
   --page: linear-gradient(var(--wave), var(--wave)), linear-gradient(180deg, var(--wash), var(--surface-0));
 }
 
-[data-look='new'][data-theme='dark'] { --tint: color-mix(in srgb, var(--hue) 16%, var(--surface-1)); }
-[data-look='new'][data-bg='fade'] { --wash: color-mix(in srgb, var(--hue) 28%, var(--surface-0)); }
-[data-look='new'][data-bg='wave'] { --wave: color-mix(in srgb, var(--hue) 28%, var(--surface-0)); }
+[data-look='new'][data-theme='dark'] {
+  --card: #14171d;
+  --cat-ink: #0f1218;
+  --surface-0: color-mix(in srgb, var(--tone) 4%, #07080b);
+  --surface-1: color-mix(in srgb, var(--tone) 6%, #0d0f13);
+  --surface-2: color-mix(in srgb, var(--tone) 12%, #1a1d24);
+  --surface-3: color-mix(in srgb, var(--tone) 16%, #262b34);
+  --line: color-mix(in srgb, var(--tone) 20%, #242933);
+  --tint: color-mix(in srgb, var(--tone) 18%, #0f1217);
+  --tint-line: color-mix(in srgb, var(--tone) 28%, #242933);
+}
+
+[data-look='new'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
+[data-look='new'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
+[data-look='new'][data-theme='dark'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 24%, #07080b); }
+[data-look='new'][data-theme='dark'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 24%, #07080b); }
 
 [data-look='new'] .shell {
   isolation: isolate;
@@ -701,6 +741,7 @@
 
 /* ---- buttons in the main colour itself, with white text, in both themes ---- */
 [data-look='new'] .primary,
+[data-look='new'] .primary:is(:hover, :active):not(:disabled),
 [data-look='new'] .key-ok {
   border-color: transparent;
   background: linear-gradient(160deg, color-mix(in srgb, var(--hue) 94%, #ffffff), color-mix(in srgb, var(--hue) 80%, #0b1230)) border-box;
@@ -729,6 +770,7 @@
   border: 1px solid var(--tint-line);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
+  box-shadow: var(--lift);
   transition: border-radius 400ms var(--soft), margin 400ms var(--soft);
 }
 
@@ -909,6 +951,30 @@
 @keyframes drop-in { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes drop-out { to { opacity: 0; transform: translateY(-8px); } }
 
+/* a message above the save button */
+[data-look='new'] .save-bar .error { transition: opacity 400ms var(--soft), transform 400ms var(--soft), visibility 400ms; animation: note-in 400ms var(--soft); }
+[data-look='new'] .save-bar .error.off { visibility: hidden; opacity: 0; transform: translateY(10px); }
+@keyframes note-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---- light shadows, three heights: buttons with a category, panels, what floats over them ---- */
+[data-look='new'] {
+  --lift-chip: 0 1px 2px rgba(20, 28, 60, 0.1);
+  --lift: 0 1px 2px rgba(20, 28, 60, 0.06), 0 4px 14px rgba(20, 28, 60, 0.08);
+  --lift-float: 0 2px 5px rgba(20, 28, 60, 0.14), 0 8px 22px rgba(20, 28, 60, 0.2);
+  --lift-bar: 0 -1px 2px rgba(20, 28, 60, 0.04), 0 -6px 18px rgba(20, 28, 60, 0.07);
+}
+
+[data-look='new'][data-theme='dark'] {
+  --lift-chip: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.32);
+  --lift-float: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.5);
+  --lift-bar: 0 -6px 20px rgba(0, 0, 0, 0.3);
+}
+
+[data-look='new'] .card { box-shadow: var(--lift); }
+[data-look='new'] .page :is(.filter-row .filter-chip, .date-pill, :not(.month-nav, .month-nav *) > .dd-trigger) { box-shadow: var(--lift-chip); }
+[data-look='new'] .save-bar .save { box-shadow: var(--lift-float); }
+
 /* ---- shape ---- */
 [data-look='new'] .sheet { background: var(--surface-1); }
 [data-look='new'][data-shape='round'] { --radius-sm: 12px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px; }
@@ -916,27 +982,38 @@
 [data-look='new'][data-shape='firm'] .chip { border-radius: 5px; }
 [data-look='new'][data-shape='firm'] :is(.row-dot, .bar-track, .bar-fill) { border-radius: 2px; }
 
-/* the end of the page fades under the save button instead of being cut by a line */
+/* the save button floats over the categories, with nothing behind it */
 @media (max-width: 959px) {
   [data-look='new'] .page.add {
     padding-top: 12px;
-    padding-bottom: 82px; /* the save bar, less the space under the tab bar's padding */
+    padding-bottom: 78px; /* the save bar, less the space under the tab bar's padding */
   }
+
+  [data-look='new'] .tabbar { box-shadow: var(--lift-bar); }
 
   [data-look='new'] .save-bar {
+    padding-bottom: var(--sp-2);
     border: 0;
+    background: none;
+    pointer-events: none; /* only the button is there */
+    animation: bar-in 260ms ease backwards;
   }
 
-  [data-look='new'] .save-bar::before {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    left: 0;
-    height: 26px;
-    background: linear-gradient(transparent, var(--surface-0));
-    pointer-events: none;
+  [data-look='new'] .save-bar .save { pointer-events: auto; }
+
+  [data-look='new'] .save-bar .error:not(:empty) {
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--radius-md);
+    background: var(--danger-soft);
+    box-shadow: var(--lift);
   }
+
+  /* Coming from another tab the parts slide, not the page: a page that moves takes the fixed
+     save button with it, and it jumps to its place at the end. */
+  [data-look='new'] .content .page.add { animation: none; }
+  [data-look='new'] .page.add :is(.add-side, .slot, form > :not(.save-bar)) { animation: screen-side var(--dur-slow) var(--ease-out) backwards; }
+  [data-look='new'] .content.from-left .page.add { --from: -18px; }
+  @keyframes bar-in { from { opacity: 0; } }
 
   /* firm: everything runs to the edges of the phone, so no sharp corner stands next to them;
      no side borders, and the lines above and below fade out towards the edges */

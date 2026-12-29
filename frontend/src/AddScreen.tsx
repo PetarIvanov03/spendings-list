@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AmountInput } from './AmountInput';
 import { ApiError, call, newClientId } from './api';
 import type { Session } from './auth';
 import { invalidateDataCaches } from './cache';
@@ -201,6 +202,15 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     requestAnimationFrame(step);
   }
 
+  // New look: what is wrong goes away by itself or with the first change, softly, like every message.
+  const lastError = useRef('');
+  if (error) lastError.current = error;
+  useEffect(() => {
+    if (!error || !newLook) return;
+    const t = window.setTimeout(() => setError(''), 5000);
+    return () => window.clearTimeout(t);
+  }, [error, newLook]);
+
   useEffect(() => savePending(user.name, pending), [pending, user.name]);
   useEffect(() => () => [...timers.current, doneTimer.current].forEach((t) => window.clearTimeout(t)), []);
 
@@ -255,7 +265,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
     e.preventDefault();
     const amount = parsePrice(price);
     const text = item.trim();
-    if (amount === null) return setError('Въведи валидна сума (над 0, до 2 цифри след запетаята).');
+    if (amount === null) return setError('Въведи сума над 0.');
     if (!text) return setError('Въведи какво е.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Избери дата.');
     if (!category) return setError('Избери категория.');
@@ -382,20 +392,17 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             <div className={categoryColor ? `entry ${hueClass(categoryColor)}` : 'entry'}>
             <div className="amount-field">
               <label htmlFor="price" className="sr-only">Сума (€)</label>
-              <input
+              <AmountInput
                 id="price"
                 ref={priceRef}
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                autoFocus
+                autoFocus={desktop || !newLook}
                 placeholder="0,00"
                 style={{ width: `${Math.max((counting ?? price).length, 4) + 0.5}ch` }}
                 value={counting ?? price}
-                onChange={(e) => {
-                  if (!/^\d*[.,]?\d{0,2}$/.test(e.target.value)) return;
+                onChange={(v) => {
                   setCounting(null);
-                  setPrice(e.target.value);
+                  setPrice(v);
+                  setError('');
                   setNote('');
                 }}
               />
@@ -425,7 +432,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               autoComplete="off"
               placeholder="Какво купи?"
               value={item}
-              onChange={(e) => setItem(e.target.value)}
+              onChange={(e) => { setItem(e.target.value); setError(''); }}
             />
             </div>
 
@@ -438,7 +445,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
                   type="date"
                   aria-label="Дата"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => { setDate(e.target.value); setError(''); }}
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker?.(); // desktop browsers: open the picker on click
@@ -460,12 +467,12 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
             ) : categories.length === 0 ? (
               <p className="muted">Няма активни категории.</p>
             ) : (
-              <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); }} labelledBy="cat-label" grid />
+              <CategoryChips categories={categories} selected={category} onSelect={(name) => { setCategory(name); setPicked(true); setError(''); }} labelledBy="cat-label" grid />
             )}
             </div>
 
             <div className="save-bar">
-              <p className="error" role="alert">{error}</p>
+              <p className={error ? 'error' : 'error off'} role="alert">{error || (newLook && lastError.current)}</p>
               <button type="submit" className={justSaved ? 'primary save done' : 'primary save'}>
                 <span className="save-label">Запази</span>
                 <span className="save-done" aria-hidden="true"><IconCheck size={20} /> Записано</span>

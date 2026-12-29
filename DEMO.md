@@ -38,7 +38,8 @@ On the login screen, tap one of the people. You can also type a name with **any 
 
 - **Add an expense** in a few taps. Mark it „Мой“ (*mine*) or „Семеен“ (*family*), or start from a template chip.
 - **Scan a receipt** (on a phone): „Сканирай“ in the amount field reads the QR code of a Bulgarian fiscal receipt.
-- **Settings**: in the menu, pick a colour, background and shape.
+- **Settings**: in the menu, pick a colour for the buttons, another for the background, and a shape.
+- **A month as a PDF**: in the summary, as `maria` (admin).
 - **List**: filter by person, month, category or type. Tap a row to edit or delete it.
 - **Summary**: the month's total, by category, by person, and personal vs. family.
 - **Admin** (`maria`): rename, hide and reorder categories. Restore something you deleted from „Кошче“ (*trash*).

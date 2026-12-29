@@ -11,27 +11,29 @@ export interface Look {
   look: 'new' | 'classic'; // classic = the look until 2026.12.3
   theme: 'auto' | 'light' | 'dark';
   // the rest is for the new look only
-  color: 'soft' | 'graphite' | 'green' | 'petrol' | 'purple' | 'plum' | 'brick' | 'brown'; // main colour
+  color: 'soft' | 'graphite' | 'green' | 'petrol' | 'purple' | 'plum' | 'brick' | 'brown'; // main colour: buttons, amount field, what is on
+  tone: Look['color']; // colour of the page, panels and bars, apart from the main one
   bg: 'fade' | 'plain' | 'wave'; // the page behind everything
   field: 'light' | 'mid' | 'full'; // how strong the colour of the amount field is
-  cats: 'line' | 'fill'; // categories with an outline or filled
+  cats: 'fill' | 'outline'; // 'line', the default of 2026.12.6, is unknown now and becomes 'fill'
   shape: 'soft' | 'round' | 'firm'; // corners; firm runs from edge to edge on a phone
 }
 
-// The main colours, the same as --hue in look-new.css.
+// The colours, the same as --hue and --tone in look-new.css.
 export const HUES: Record<Look['color'], string> = {
   soft: '#4766b8', graphite: '#4a5162', green: '#1d6b4f', petrol: '#1f6f80',
   purple: '#6a54a8', plum: '#94406f', brick: '#9c4a32', brown: '#7a5a2c',
 };
 
-const DEFAULT: Look = { look: 'new', theme: 'auto', color: 'soft', bg: 'fade', field: 'mid', cats: 'line', shape: 'soft' };
+const DEFAULT: Look = { look: 'new', theme: 'auto', color: 'soft', tone: 'soft', bg: 'fade', field: 'mid', cats: 'fill', shape: 'soft' };
 const ALLOWED: { [K in keyof Look]: readonly Look[K][] } = {
   look: ['new', 'classic'],
   theme: ['auto', 'light', 'dark'],
   color: Object.keys(HUES) as Look['color'][],
+  tone: Object.keys(HUES) as Look['color'][],
   bg: ['fade', 'plain', 'wave'],
   field: ['light', 'mid', 'full'],
-  cats: ['line', 'fill'],
+  cats: ['fill', 'outline'],
   shape: ['soft', 'round', 'firm'],
 };
 
@@ -46,7 +48,9 @@ function read(key: string): Look | null {
       return x !== undefined && ALLOWED[k].includes(x as Look[K]) ? (x as Look[K]) : DEFAULT[k];
     };
     return {
-      look: pick('look'), theme: pick('theme'), color: pick('color'), bg: pick('bg'),
+      look: pick('look'), theme: pick('theme'), color: pick('color'),
+      tone: v?.tone ? pick('tone') : pick('color'), // until 2026.12.6 there was one colour for both
+      bg: pick('bg'),
       field: pick('field'), cats: pick('cats'), shape: pick('shape'),
     };
   } catch {
@@ -66,13 +70,13 @@ const barColors = bars.map((m) => m.content); // [light, dark]
 // In the new look the bar continues the page under it: --wash or --wave of look-new.css.
 // The demo keeps its orange bar.
 function barColor(dark: boolean): string {
-  const { look, bg, color } = current;
+  const { look, bg, tone } = current;
   if (IS_DEMO || look === 'classic' || bg === 'plain') return barColors[dark ? 1 : 0];
-  const page = dark ? '#0e1014' : '#f3f4f7';
-  const part = 0.28;
+  const page = dark ? '#07080b' : '#f3f4f7';
+  const part = dark ? 0.24 : 0.28;
   const mixed = [1, 3, 5].map((i) => {
     const at = (hex: string) => parseInt(hex.slice(i, i + 2), 16);
-    return Math.round(at(HUES[color]) * part + at(page) * (1 - part)).toString(16).padStart(2, '0');
+    return Math.round(at(HUES[tone]) * part + at(page) * (1 - part)).toString(16).padStart(2, '0');
   });
   return `#${mixed.join('')}`;
 }
@@ -83,6 +87,7 @@ function apply(): void {
   root.look = current.look;
   root.theme = dark ? 'dark' : 'light';
   root.color = current.color;
+  root.tone = current.tone;
   root.bg = current.bg;
   root.field = current.field;
   root.cats = current.cats;
