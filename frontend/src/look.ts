@@ -72,8 +72,8 @@ const barColors = bars.map((m) => m.content); // [light, dark]
 function barColor(dark: boolean): string {
   const { look, bg, tone } = current;
   if (IS_DEMO || look === 'classic' || bg === 'plain') return barColors[dark ? 1 : 0];
-  const page = dark ? '#0e1014' : '#f3f4f7';
-  const part = 0.28;
+  const page = dark ? '#07080b' : '#f3f4f7';
+  const part = dark ? 0.24 : 0.28;
   const mixed = [1, 3, 5].map((i) => {
     const at = (hex: string) => parseInt(hex.slice(i, i + 2), 16);
     return Math.round(at(HUES[tone]) * part + at(page) * (1 - part)).toString(16).padStart(2, '0');

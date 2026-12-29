@@ -87,7 +87,8 @@
 
 /* Category colours, by the place of the category's color in the palette (format.ts hueClass):
    outline / stripe / bar, fill of the chosen one with an outline, glow behind the amount,
-   and the calm fill of the buttons: between a pastel and a full colour, never bright in dark. */
+   and the calm fill of the buttons: between a pastel and a full colour, in dark light and fresh on a nearly black
+   ground, with dark text (--cat-ink). */
 .hue-0 { --cat-line: #5db16c; --cat-fill: #dbf3dd; --cat-tone: #d2ecd5; --cat-glow: #49bd6c; } /* green */
 .hue-1 { --cat-line: #3ba6e2; --cat-fill: #d8efff; --cat-tone: #cce5f7; --cat-glow: #32afe6; } /* blue */
 .hue-2 { --cat-line: #c69f32; --cat-fill: #fbefd4; --cat-tone: #fbecc8; --cat-glow: #e2bb3a; } /* yellow */
@@ -98,16 +99,16 @@
 .hue-7 { --cat-line: #d877a4; --cat-fill: #ffe2ee; --cat-tone: #f3d4e1; --cat-glow: #e679af; } /* pink */
 .hue-8 { --cat-line: #969ca5; --cat-fill: #e9ebee; --cat-tone: #e3e5e6; --cat-glow: #a0a6b1; } /* grey */
 .hue-9 { --cat-line: #7f95ec; --cat-fill: #e4ebff; --cat-tone: #d4ddfa; --cat-glow: #879cff; } /* indigo */
-[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #365d3c; --cat-glow: #1f9344; }
-[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #285875; --cat-glow: #0885bd; }
-[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #685626; --cat-glow: #b99212; }
-[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #744241; --cat-glow: #c64e53; }
-[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #5a4972; --cat-glow: #8f61c6; }
-[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #70482b; --cat-glow: #b76312; }
-[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #135f5b; --cat-glow: #048e8b; }
-[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #704256; --cat-glow: #bc4f87; }
-[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #4d535d; --cat-glow: #767d89; }
-[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #455079; --cat-glow: #5e73d7; }
+[data-theme='dark'] .hue-0 { --cat-line: #8dc494; --cat-fill: #193b2a; --cat-tone: #8bc993; --cat-glow: #1f9344; }
+[data-theme='dark'] .hue-1 { --cat-line: #7cbde7; --cat-fill: #13374a; --cat-tone: #77c1f0; --cat-glow: #0885bd; }
+[data-theme='dark'] .hue-2 { --cat-line: #d6bb79; --cat-fill: #423a1c; --cat-tone: #dcbe73; --cat-glow: #b99212; }
+[data-theme='dark'] .hue-3 { --cat-line: #e89d9a; --cat-fill: #46282e; --cat-tone: #f19e9b; --cat-glow: #c64e53; }
+[data-theme='dark'] .hue-4 { --cat-line: #c0a7e4; --cat-fill: #372d4d; --cat-tone: #c4a8ec; --cat-glow: #8f61c6; }
+[data-theme='dark'] .hue-5 { --cat-line: #e1a57c; --cat-fill: #422e1c; --cat-tone: #e9a678; --cat-glow: #b76312; }
+[data-theme='dark'] .hue-6 { --cat-line: #69c7c1; --cat-fill: #12393d; --cat-tone: #60ccc5; --cat-glow: #048e8b; }
+[data-theme='dark'] .hue-7 { --cat-line: #e19dba; --cat-fill: #43283c; --cat-tone: #e99dbe; --cat-glow: #bc4f87; }
+[data-theme='dark'] .hue-8 { --cat-line: #b0b4bb; --cat-fill: #31353c; --cat-tone: #b3b8bf; --cat-glow: #767d89; }
+[data-theme='dark'] .hue-9 { --cat-line: #a0b1ee; --cat-fill: #2a3251; --cat-tone: #a1b4f8; --cat-glow: #5e73d7; }
 
 /* ---- buttons ---- */
 [data-look='new'] button {
@@ -347,6 +348,7 @@
 
 [data-look='new'][data-cats='fill'] .chip {
   background: var(--cat-tone);
+  color: var(--cat-ink);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent), var(--lift-chip);
 }
 
@@ -359,6 +361,7 @@
 }
 
 [data-look='new'][data-cats='fill'] .chip.selected { background: var(--cat-tone); }
+[data-look='new'][data-theme='dark'][data-cats='fill'] .chip.selected { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4.5px var(--text); } /* a ring in its own colour does not show on it */
 
 [data-look='new'] .chip:active:not(:disabled) {
   opacity: 1;
@@ -673,6 +676,7 @@
 
 [data-look='new'] {
   --card: #ffffff;
+  --cat-ink: var(--text);
   --surface-0: color-mix(in srgb, var(--tone) 6%, #f3f4f7);
   --surface-1: color-mix(in srgb, var(--tone) 4%, #ffffff);
   --surface-2: color-mix(in srgb, var(--tone) 6%, #eceef3);
@@ -686,20 +690,21 @@
 }
 
 [data-look='new'][data-theme='dark'] {
-  --card: #171a20;
-  --surface-0: color-mix(in srgb, var(--tone) 8%, #0e1014);
-  --surface-1: color-mix(in srgb, var(--tone) 13%, #171a20);
-  --surface-2: color-mix(in srgb, var(--tone) 14%, #20242c);
-  --surface-3: color-mix(in srgb, var(--tone) 16%, #2a2f39);
-  --line: color-mix(in srgb, var(--tone) 20%, #2d333e);
-  --tint: color-mix(in srgb, var(--tone) 26%, #171a20);
-  --tint-line: color-mix(in srgb, var(--tone) 30%, #2d333e);
+  --card: #14171d;
+  --cat-ink: #0f1218;
+  --surface-0: color-mix(in srgb, var(--tone) 4%, #07080b);
+  --surface-1: color-mix(in srgb, var(--tone) 6%, #0d0f13);
+  --surface-2: color-mix(in srgb, var(--tone) 12%, #1a1d24);
+  --surface-3: color-mix(in srgb, var(--tone) 16%, #262b34);
+  --line: color-mix(in srgb, var(--tone) 20%, #242933);
+  --tint: color-mix(in srgb, var(--tone) 18%, #0f1217);
+  --tint-line: color-mix(in srgb, var(--tone) 28%, #242933);
 }
 
 [data-look='new'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
 [data-look='new'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 28%, #f3f4f7); }
-[data-look='new'][data-theme='dark'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 28%, #0e1014); }
-[data-look='new'][data-theme='dark'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 28%, #0e1014); }
+[data-look='new'][data-theme='dark'][data-bg='fade'] { --wash: color-mix(in srgb, var(--tone) 24%, #07080b); }
+[data-look='new'][data-theme='dark'][data-bg='wave'] { --wave: color-mix(in srgb, var(--tone) 24%, #07080b); }
 
 [data-look='new'] .shell {
   isolation: isolate;
@@ -962,7 +967,7 @@
 }
 
 [data-look='new'] .card { box-shadow: var(--lift); }
-[data-look='new'] .page :is(.filter-row .filter-chip, .date-pill, .dd-trigger) { box-shadow: var(--lift-chip); }
+[data-look='new'] .page :is(.filter-row .filter-chip, .date-pill, :not(.month-nav, .month-nav *) > .dd-trigger) { box-shadow: var(--lift-chip); }
 [data-look='new'] .save-bar .save { box-shadow: var(--lift-float); }
 
 /* ---- shape ---- */

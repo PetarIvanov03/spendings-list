@@ -108,11 +108,11 @@ const toned = (theme, base, tone) => {
     if (!m) { failures++; console.log(`FAIL  no --${name} in ${theme}`); continue; }
     out[name] = mix(tone, m[1] / 100, m[2]);
   }
-  out.wash = mix(tone, 0.28, theme === 'dark' ? '#0e1014' : '#f3f4f7');
+  out.wash = theme === 'dark' ? mix(tone, 0.24, '#07080b') : mix(tone, 0.28, '#f3f4f7');
   return out;
 };
 let thinnest = 99;
-for (const [theme, base, prefix] of [['light', { ...light, card: '#ffffff' }, "[data-look='new']"], ['dark', { ...dark, card: '#171a20' }, "[data-look='new'][data-theme='dark']"]]) {
+for (const [theme, base, prefix] of [['light', { ...light, card: '#ffffff' }, "[data-look='new']"], ['dark', { ...dark, card: '#14171d' }, "[data-look='new'][data-theme='dark']"]]) {
   for (const color of COLORS) {
     const own = rule(`\n${prefix}[data-color='${color}']`);
     if (!own.accent) { failures++; console.log(`FAIL  no main colour ${color} in ${theme}`); continue; }
@@ -139,7 +139,7 @@ for (const [theme, base, prefix] of [['light', { ...light, card: '#ffffff' }, "[
   for (let i = 0; i < 10; i++) {
     const hue = rule(`\n${theme === 'dark' ? "[data-theme='dark'] " : ''}.hue-${i}`);
     row(theme, 'text', `hue-${i} fill`, 4.5, 'text on a chosen category', ratio(base.text, hue['cat-fill']));
-    row(theme, 'text', `hue-${i} tone`, 4.5, 'text on a filled category', ratio(base.text, hue['cat-tone']));
+    row(theme, 'text', `hue-${i} tone`, 4.5, 'text on a filled category', ratio(theme === 'dark' ? look.match(/--cat-ink: (#\w{6})/)[1] : base.text, hue['cat-tone']));
     checkField(theme, `hue-${i}`, hue['cat-glow'], base, false);
     thinnest = Math.min(thinnest, ratio(hue['cat-line'], base['surface-0']));
   }
