@@ -8,6 +8,7 @@ import { useOnline } from './online';
 import { useToast } from './toast';
 import type { AdminCategory } from './types';
 import { useFetch } from './useFetch';
+import { useDesktop } from './useMediaQuery';
 import { runWrite } from './write';
 
 const byOrder = (a: AdminCategory, b: AdminCategory) => a.order - b.order;
@@ -205,6 +206,7 @@ function AddCategorySheet({ onClose, onChanged }: {
   onChanged: (message: string, uncertain?: boolean) => void;
 }) {
   const online = useOnline();
+  const desktop = useDesktop(); // on a phone nothing has the focus until a tap
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -224,7 +226,7 @@ function AddCategorySheet({ onClose, onChanged }: {
   return (
     <Sheet title="Нова категория" onClose={onClose}>
       <label htmlFor="new-cat">Име</label>
-      <input id="new-cat" type="text" maxLength={50} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+      <input id="new-cat" type="text" maxLength={50} autoComplete="off" autoFocus={desktop} value={name} onChange={(e) => setName(e.target.value)} />
       <p className="error" role="alert">{error}</p>
       {!online && <p className="muted">Няма връзка — промените са изключени.</p>}
       <button className="primary save" disabled={busy || !online} onClick={() => void save()}>
