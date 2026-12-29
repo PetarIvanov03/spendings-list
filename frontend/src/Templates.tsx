@@ -151,7 +151,7 @@ export function TemplatesSheet({ categories, onClose }: { categories: Category[]
       list.refetch();
     };
     return (
-      <Sheet pinned title={editing.id ? 'Шаблон' : 'Нов шаблон'} onClose={() => setEditing(null)}>
+      <Sheet key="edit" pinned title={editing.id ? 'Шаблон' : 'Нов шаблон'} onClose={() => setEditing(null)}>
         <TemplateForm draft={editing} categories={categories} onSaved={back} onDeleted={back} />
       </Sheet>
     );

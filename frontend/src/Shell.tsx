@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useRetrying } from './api';
 import type { Session } from './auth';
 import { Fold, Sheet } from './components';
@@ -11,11 +11,11 @@ import { ChangePinSheet } from './ChangePin';
 import { IS_DEMO } from './config';
 import { DemoBanner } from './Login';
 import { ListScreen } from './ListScreen';
+import { currentTab, goToTab, onBackToTab, type Tab } from './nav';
 import { reportUrl } from './report';
 import { SettingsSheet } from './Settings';
 import { SummaryScreen } from './SummaryScreen';
-
-type Tab = 'add' | 'list' | 'summary' | 'admin';
+import { useScreens } from './swipe';
 
 const ICONS: Record<Tab, ReactElement> = {
   add: <IconPlus />,
@@ -24,7 +24,7 @@ const ICONS: Record<Tab, ReactElement> = {
   admin: <IconGear />,
 };
 
-// Page heading, shown on desktop only (phones have the tab bar label).
+// Page heading, shown only next to the side menu (elsewhere the tab says it).
 const TITLES: Record<Tab, string> = {
   add: 'Нов разход',
   list: 'Списък',
@@ -33,7 +33,8 @@ const TITLES: Record<Tab, string> = {
 };
 
 // Layout for a logged-in user. Phones: top bar, the active screen, bottom tab bar.
-// Desktop (styles.css, min-width 960px): a sidebar replaces both bars.
+// Tablet (styles.css, from 768px): the tabs stand in the top bar. Desktop (from 1024px): a sidebar
+// replaces both bars. Fingers can also pull the screens left and right (swipe.ts).
 // Only the Add screen stays mounted (hidden) so its unsaved fields survive tab switches;
 // the other screens load fresh data each time they open.
 export function Shell({ user, onLogout, onPinChanged }: {
@@ -41,8 +42,6 @@ export function Shell({ user, onLogout, onPinChanged }: {
   onLogout: () => void;
   onPinChanged: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>('add');
-  const [fromLeft, setFromLeft] = useState(false); // new look: the side the next screen slides in from
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
@@ -57,11 +56,42 @@ export function Shell({ user, onLogout, onPinChanged }: {
     ...(isAdmin ? [{ id: 'admin' as Tab, label: 'Админ' }] : []),
   ];
 
-  function open(t: Tab) {
+  const [chosen, setTab] = useState<Tab>(currentTab);
+  const tab = tabs.some((t) => t.id === chosen) ? chosen : 'add'; // an address this role does not have
+  // new look: the side the next screen slides in from; 'still' when a finger has brought it
+  const [enter, setEnter] = useState<'' | 'from-left' | 'still'>('');
+  const indexOf = (t: Tab) => tabs.findIndex((x) => x.id === t);
+  const index = indexOf(tab);
+
+  function show(t: Tab) {
+    if (t === tab) return;
     markAction(`tab:${t}`);
-    setFromLeft(tabs.findIndex((x) => x.id === t) < tabs.findIndex((x) => x.id === tab));
+    setEnter(indexOf(t) < index ? 'from-left' : '');
     setTab(t);
+    window.scrollTo(0, 0);
   }
+
+  function open(t: Tab) {
+    show(t);
+    goToTab(t);
+  }
+
+  const showRef = useRef(show);
+  showRef.current = show;
+  useEffect(() => onBackToTab((t) => showRef.current(t)), []);
+
+  const content = useRef<HTMLElement>(null);
+  const peek = useScreens({
+    content,
+    index,
+    count: tabs.length,
+    onStart: () => setEnter('still'),
+    onArrive: (i) => {
+      markAction(`swipe:${tabs[i].id}`);
+      setTab(tabs[i].id);
+      goToTab(tabs[i].id);
+    },
+  });
 
   const badge = isAdmin ? (
     <span className="badge badge-admin">админ</span>
@@ -131,18 +161,25 @@ export function Shell({ user, onLogout, onPinChanged }: {
           </button>
         </header>
 
-        <main className={fromLeft ? 'content from-left' : 'content'}>
+        <main ref={content} className={`content ${enter}`}>
           <h1 className="page-title">{TITLES[tab]}</h1>
-          <div hidden={tab !== 'add'}>
-            <AddScreen user={user} active={tab === 'add'} onShowList={() => open('list')} />
-          </div>
-          {tab === 'list' && <ListScreen user={user} />}
-          {tab === 'summary' && <SummaryScreen user={user} />}
-          {tab === 'admin' && isAdmin && <AdminScreen />}
+          {/* the open screen, and beside it the one a finger is pulling in */}
+          {tabs.map((t, i) => {
+            const near = i === peek;
+            if (t.id !== 'add' && t.id !== tab && !near) return null;
+            return (
+              <div key={t.id} className={near ? 'screen near' : 'screen'} data-i={i} hidden={t.id !== tab && !near} inert={near}>
+                {t.id === 'add' && <AddScreen user={user} active={tab === 'add'} onShowList={() => open('list')} />}
+                {t.id === 'list' && <ListScreen user={user} />}
+                {t.id === 'summary' && <SummaryScreen user={user} />}
+                {t.id === 'admin' && <AdminScreen />}
+              </div>
+            );
+          })}
         </main>
 
         <nav className="tabbar" aria-label="Основна навигация">
-          <span className="tab-pill" aria-hidden="true" style={{ '--n': tabs.length, '--i': tabs.findIndex((t) => t.id === tab) } as CSSProperties} />
+          <span className="tab-pill" aria-hidden="true" style={{ '--n': tabs.length, '--i': index } as CSSProperties} />
           {tabs.map((t) => (
             <button
               key={t.id}

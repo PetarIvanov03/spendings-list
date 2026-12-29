@@ -19,7 +19,7 @@ import { store } from './storage';
 import { TemplatesSheet } from './Templates';
 import type { Category, Expense, Template } from './types';
 import { useFetch } from './useFetch';
-import { useDesktop } from './useMediaQuery';
+import { useDesktop, useWide } from './useMediaQuery';
 
 // What the strip says when an item could not be sent. Retrying is safe (same client_id).
 function failureText(e: unknown): string {
@@ -97,6 +97,7 @@ function RecentCard({ user, categories, saved, onShowList }: {
 const shortDay = (date: string) => (date.slice(0, 4) === todayLocal().slice(0, 4) ? dayLabel(date) : dayLabel(date).replace(/^.*?, /, ''));
 
 export function AddScreen({ user, active, onShowList }: { user: Session['user']; active: boolean; onShowList: () => void }) {
+  const wide = useWide();
   const desktop = useDesktop();
   const [saved, setSaved] = useState(0); // confirmed saves, to refresh the desktop side card
   const lastKey = `lastCategory:${user.name}`;
@@ -261,14 +262,19 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
   }, [send]);
 
   // Saving is instant: the form clears and the item goes to the strip; the send happens in the background.
-  function save(e: FormEvent) {
+  function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const wrong = (text: string, field: string) => {
+      setError(text);
+      form.querySelector<HTMLElement>(field)?.focus(); // straight to what has to be filled
+    };
     const amount = parsePrice(price);
     const text = item.trim();
-    if (amount === null) return setError('Въведи сума над 0.');
-    if (!text) return setError('Въведи какво е.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Избери дата.');
-    if (!category) return setError('Избери категория.');
+    if (amount === null) return wrong('Въведи сума над 0.', '#price');
+    if (!text) return wrong('Въведи какво е.', '#item');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return wrong('Избери дата.', '#date');
+    if (!category) return wrong('Избери категория.', '.chip');
 
     const p: PendingExpense = {
       rid: newClientId(),
@@ -365,7 +371,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               ))}
             </ul>
           </Fold>
-          {desktop && active && <RecentCard user={user} categories={categories} saved={saved} onShowList={onShowList} />}
+          {wide && active && <RecentCard user={user} categories={categories} saved={saved} onShowList={onShowList} />}
         </div>
 
         <div className="add-main">
@@ -408,7 +414,7 @@ export function AddScreen({ user, active, onShowList }: { user: Session['user'];
               />
               <span className="amount-currency" aria-hidden="true">€</span>
             </div>
-            {!desktop && (
+            {!desktop && ( // a tablet has a camera too
               <button
                 type="button"
                 className={price ? 'scan off' : 'scan'}

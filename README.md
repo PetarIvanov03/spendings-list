@@ -55,7 +55,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 - 🔁 **Templates:** repeating expenses (rent, subscriptions, the bus) become one-tap chips.
 - 🏠 **Mine or family:** every expense is "mine" (the default) or "family". Lists filter by it and reports split the total.
 - 📊 **Monthly reports:** totals by category, by person, and for the whole family.
-- 💻 **Phone and desktop:** built for 360 px phones. On a wide screen it gets a sidebar, columns and a table-like list.
+- 💻 **Phone and desktop:** built for 360 px phones, where the screens and the sheets follow the finger. A tablet gets two columns with the tabs on top, a computer a sidebar and a dense table. Reload and Back keep the screen.
 - 🎮 **Demo** at `/demo/`: the full app with made-up data and no database. Log in as the admin, a parent or a member; a reload starts over. More in [DEMO.md](DEMO.md).
 
 **Family and roles**

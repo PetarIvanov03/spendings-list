@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconClose, IconInbox } from './icons';
 import { currentMonth, hueClass, monthLabel, NEUTRAL_COLOR, pastelVars, shiftMonth } from './format';
 import { exitMs } from './exit';
+import { useBack } from './nav';
+import { usePullDown } from './swipe';
 import type { Category } from './types';
 
 export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m: string) => void }) {
@@ -24,7 +26,7 @@ export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m
   );
 }
 
-// Bottom sheet modal. Escape or a tap on the backdrop closes it.
+// Bottom sheet modal. Escape, Back, a pull down or a tap on the backdrop closes it.
 // A user-initiated close plays the leaving animation first (class "closing" on the overlay),
 // then calls onClose after --dur-exit. Reduced motion, or an unmount in the meantime, skips it.
 export function useExit(onClose: () => void) {
@@ -34,9 +36,12 @@ export function useExit(onClose: () => void) {
   const started = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const [open, setOpen] = useState(true);
+  useBack(open, requestClose);
   function requestClose() {
     if (started.current) return;
     started.current = true;
+    setOpen(false);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return closeRef.current();
     setClosing(true);
@@ -61,6 +66,7 @@ export function Sheet({
   const closeRef = useRef(requestClose);
   closeRef.current = requestClose;
   const panel = useRef<HTMLElement>(null);
+  usePullDown(panel, closing, requestClose);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

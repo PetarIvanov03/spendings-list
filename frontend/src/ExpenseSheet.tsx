@@ -76,14 +76,19 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
     setConfirmDelete(false);
   }
 
-  function save(e: FormEvent) {
+  function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
+    const form = e.currentTarget;
+    const wrong = (text: string, field: string) => {
+      setError(text);
+      form.querySelector<HTMLElement>(field)?.focus();
+    };
     const amount = parsePrice(price);
     const text = item.trim();
-    if (amount === null) return setError('Въведи валидна цена (над 0, до 2 цифри след запетаята).');
-    if (!text) return setError('Въведи описание.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Избери дата.');
+    if (amount === null) return wrong('Въведи валидна цена (над 0, до 2 цифри след запетаята).', '#e-price');
+    if (!text) return wrong('Въведи описание.', '#e-item');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return wrong('Избери дата.', '#e-date');
 
     const patch: Record<string, unknown> = {};
     if (amount !== expense.price) patch.price = amount;
@@ -98,7 +103,7 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
 
   if (asTemplate) {
     return (
-      <Sheet pinned title="Нов шаблон" onClose={() => setAsTemplate(false)}>
+      <Sheet key="template" pinned title="Нов шаблон" onClose={() => setAsTemplate(false)}>
         <TemplateForm
           draft={{
             title: expense.item,
