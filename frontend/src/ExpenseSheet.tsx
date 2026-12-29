@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AmountInput } from './AmountInput';
 import { call } from './api';
 import { CategoryChips, ConfirmDialog, FamilySwitch, Sheet } from './components';
 import { dayLabel, formatEur, hueClass, NEUTRAL_COLOR, parsePrice, priceToInput } from './format';
@@ -119,17 +120,12 @@ export function ExpenseSheet({ expense, categories, onClose, onDone }: {
         <div className={`entry ${hueClass(options.find((c) => c.name === category)?.color ?? NEUTRAL_COLOR)}`}>
         <div className="amount-field">
           <label htmlFor="e-price" className="sr-only">Сума (€)</label>
-          <input
+          <AmountInput
             id="e-price"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
             placeholder="0,00"
             style={{ width: `${Math.max(price.length, 4) + 0.5}ch` }}
             value={price}
-            onChange={(e) => {
-              if (/^\d*[.,]?\d{0,2}$/.test(e.target.value)) setPrice(e.target.value);
-            }}
+            onChange={setPrice}
           />
           <span className="amount-currency" aria-hidden="true">€</span>
         </div>

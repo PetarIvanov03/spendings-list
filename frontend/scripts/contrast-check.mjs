@@ -1,5 +1,6 @@
 // WCAG AA contrast check of the design tokens (light and dark) and of the text color the app
-// picks on every category chip color, then the same for the new look in each of its main colours. No dependencies: `npm run contrast`. Exits 1 on a failure.
+// picks on every category chip color, then the same for the new look
+// in each main colour on each background colour. No dependencies: `npm run contrast`. Exits 1 on a failure.
 import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -84,7 +85,7 @@ const fieldEnds = (field, glow, page, isMain) =>
   : [mix(glow, 0.5, '#172038'), mix(glow, 0.36, '#121a30')];
 function checkField(theme, name, glow, base, isMain) {
   for (const field of ['light', 'mid', 'full']) {
-    for (const end of fieldEnds(field, glow, base['surface-1'], isMain)) {
+    for (const end of fieldEnds(field, glow, base.card, isMain)) {
       const quiet = field === 'full' ? mix('#ffffff', 0.95, end) : mix(base.text, 0.86, end);
       row(theme, 'quiet text', `${name} ${field}`, 4.5, 'placeholder in the amount field', ratio(quiet, end));
     }
@@ -96,8 +97,22 @@ const NEW_PAIRS = [
   ['family', 'surface-1', 4.5, '"family" in lists'],
   ['surface-1', 'success', 4.5, 'save button, saved'],
 ];
+// the surfaces with a background colour in them, with the numbers written in look-new.css
+const SURFACES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'line', 'tint', 'tint-line'];
+const toned = (theme, base, tone) => {
+  const from = look.indexOf(theme === 'dark' ? "[data-look='new'][data-theme='dark'] {\n  --card" : "[data-look='new'] {\n  --card");
+  const block = look.slice(from, look.indexOf('}', from));
+  const out = { ...base };
+  for (const name of SURFACES) {
+    const m = block.match(new RegExp(`--${name}: color-mix\\(in srgb, var\\(--tone\\) (\\d+)%, (#\\w{6})\\)`));
+    if (!m) { failures++; console.log(`FAIL  no --${name} in ${theme}`); continue; }
+    out[name] = mix(tone, m[1] / 100, m[2]);
+  }
+  out.wash = theme === 'dark' ? mix(tone, 0.24, '#07080b') : mix(tone, 0.28, '#f3f4f7');
+  return out;
+};
 let thinnest = 99;
-for (const [theme, base, prefix] of [['light', light, "[data-look='new']"], ['dark', dark, "[data-look='new'][data-theme='dark']"]]) {
+for (const [theme, base, prefix] of [['light', { ...light, card: '#ffffff' }, "[data-look='new']"], ['dark', { ...dark, card: '#14171d' }, "[data-look='new'][data-theme='dark']"]]) {
   for (const color of COLORS) {
     const own = rule(`\n${prefix}[data-color='${color}']`);
     if (!own.accent) { failures++; console.log(`FAIL  no main colour ${color} in ${theme}`); continue; }
@@ -106,20 +121,25 @@ for (const [theme, base, prefix] of [['light', light, "[data-look='new']"], ['da
     const family = second < 0 ? {} : parseTokens(look.slice(second, look.indexOf('}', second)));
     const tokens = { ...base, family: base.success, 'family-soft': base['success-soft'], ...own, ...family };
     const id = `${theme[0]}.${color.slice(0, 3)}`;
-    for (const [a, b, min, what] of NEW_PAIRS) row(id, a, b, min, what, ratio(tokens[a], tokens[b]));
+    // every main colour on every background colour
+    for (const tone of COLORS) {
+      const on = toned(theme, tokens, rule(`\n[data-look='new'][data-tone='${tone}']`).tone);
+      const pair = `${id}/${tone.slice(0, 3)}`;
+      for (const [a, b, min, what] of NEW_PAIRS) row(pair, a, b, min, what, ratio(on[a], on[b]));
+      row(pair, 'text', 'wash', 4.5, 'name and titles on the background', ratio(on.text, on.wash));
+      row(pair, 'text-2', 'wash', 4.5, 'icons and arrows on the background', ratio(on['text-2'], on.wash));
+      row(pair, 'text', 'tint', 4.5, 'title of a panel', ratio(on.text, on.tint));
+    }
     const hue = rule(`\n[data-look='new'][data-color='${color}']`).hue;
     for (const end of [mix(hue, 0.94, '#ffffff'), mix(hue, 0.8, '#0b1230')]) row(id, 'white', 'button', 4.5, 'main button text', ratio('#ffffff', end));
     checkField(id, 'main', hue, base, true);
     const scan = theme === 'dark' ? mix(hue, 0.22, '#ffffff') : mix(hue, 0.54, '#0b1230');
-    for (const field of ['light', 'mid']) for (const end of fieldEnds(field, hue, base['surface-1'], true)) row(id, 'scan', field, 4.5, 'scan button in the amount field', ratio(scan, end));
-    const wash = mix(hue, 0.28, base['surface-0']);
-    row(id, 'text', 'top of the page', 4.5, 'name and titles on the background', ratio(base.text, wash));
-    row(id, 'text-2', 'top of the page', 4.5, 'icons and arrows on the background', ratio(base['text-2'], wash));
-    row(id, 'text', 'panel title', 4.5, 'title of a panel', ratio(base.text, mix(hue, theme === 'dark' ? 0.16 : 0.07, base['surface-1'])));
+    for (const field of ['light', 'mid']) for (const end of fieldEnds(field, hue, base.card, true)) row(id, 'scan', field, 4.5, 'scan button in the amount field', ratio(scan, end));
   }
   for (let i = 0; i < 10; i++) {
     const hue = rule(`\n${theme === 'dark' ? "[data-theme='dark'] " : ''}.hue-${i}`);
     row(theme, 'text', `hue-${i} fill`, 4.5, 'text on a chosen category', ratio(base.text, hue['cat-fill']));
+    row(theme, 'text', `hue-${i} tone`, 4.5, 'text on a filled category', ratio(theme === 'dark' ? look.match(/--cat-ink: (#\w{6})/)[1] : base.text, hue['cat-tone']));
     checkField(theme, `hue-${i}`, hue['cat-glow'], base, false);
     thinnest = Math.min(thinnest, ratio(hue['cat-line'], base['surface-0']));
   }

@@ -35,8 +35,8 @@ const FIELDS: Items<'field'> = [
   { value: 'full', label: 'Силно' },
 ];
 const CATS: Items<'cats'> = [
-  { value: 'line', label: 'Контур' },
   { value: 'fill', label: 'Цветни' },
+  { value: 'outline', label: 'Контур' },
 ];
 const SHAPES: Items<'shape'> = [
   { value: 'soft', label: 'Мека' },
@@ -64,6 +64,26 @@ function Segments<T extends string>({ label, items, value, onChange }: {
           onClick={() => onChange(i.value)}
         >
           {i.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Dots({ label, value, onChange }: { label: string; value: Look['color']; onChange: (v: Look['color']) => void }) {
+  return (
+    <div className="set-dots" role="radiogroup" aria-label={label}>
+      {COLORS.map((c) => (
+        <button
+          key={c.value}
+          type="button"
+          role="radio"
+          aria-label={c.label}
+          aria-checked={c.value === value}
+          style={{ '--c': HUES[c.value] } as CSSProperties}
+          onClick={() => onChange(c.value)}
+        >
+          <span><IconCheck size={17} /></span>
         </button>
       ))}
     </div>
@@ -110,25 +130,14 @@ export function SettingsSheet({ user, onClose }: { user: string; onClose: () => 
         {look.look === 'new' ? (
           <div className="set-panel">
             <div className="set-head">Тема {theme}</div>
-            <SetRow name="Цвят" chosen={labelOf(COLORS, look.color)} dot={HUES[look.color]} {...row('color')}>
-              <div className="set-dots" role="radiogroup" aria-label="Цвят">
-                {COLORS.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    role="radio"
-                    aria-label={c.label}
-                    aria-checked={c.value === look.color}
-                    style={{ '--c': HUES[c.value] } as CSSProperties}
-                    onClick={() => set({ color: c.value })}
-                  >
-                    <span><IconCheck size={17} /></span>
-                  </button>
-                ))}
-              </div>
+            <SetRow name="Основен цвят" chosen={labelOf(COLORS, look.color)} dot={HUES[look.color]} {...row('color')}>
+              <Dots label="Основен цвят" value={look.color} onChange={(color) => set({ color })} />
             </SetRow>
-            <SetRow name="Фон" chosen={labelOf(BGS, look.bg)} {...row('bg')}>
-              <Segments label="Фон" items={BGS} value={look.bg} onChange={(bg) => set({ bg })} />
+            <SetRow name="Цвят на фона" chosen={labelOf(COLORS, look.tone)} dot={HUES[look.tone]} {...row('tone')}>
+              <Dots label="Цвят на фона" value={look.tone} onChange={(tone) => set({ tone })} />
+            </SetRow>
+            <SetRow name="Вид на фона" chosen={labelOf(BGS, look.bg)} {...row('bg')}>
+              <Segments label="Вид на фона" items={BGS} value={look.bg} onChange={(bg) => set({ bg })} />
             </SetRow>
             <SetRow name="Поле за сумата" chosen={labelOf(FIELDS, look.field)} {...row('field')}>
               <Segments label="Поле за сумата" items={FIELDS} value={look.field} onChange={(field) => set({ field })} />

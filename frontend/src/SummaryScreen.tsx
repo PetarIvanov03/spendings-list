@@ -3,6 +3,7 @@ import { call } from './api';
 import { seesFamily, type Session } from './auth';
 import { useCategories } from './categories';
 import { Empty, ErrorBox, Loading, Refreshing, StaleNotice } from './components';
+import { ExportMonth } from './ExportMonth';
 import { Dropdown } from './Dropdown';
 import { currentMonth, formatEur, formatPercent, hueClass, monthOptions, NEUTRAL_COLOR, shiftMonth } from './format';
 import { IconChevronLeft, IconChevronRight } from './icons';
@@ -201,6 +202,7 @@ export function SummaryScreen({ user }: { user: Session['user'] }) {
               )}
             </div>
           </div>
+          {user.role === 'admin' && <ExportMonth month={month} />}
         </div>
       )}
     </section>
