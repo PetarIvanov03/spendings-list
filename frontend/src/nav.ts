@@ -57,6 +57,9 @@ function syncSoon() {
   });
 }
 
+// Reloaded with a sheet open: it is gone, so its step goes too, or Back would do nothing once.
+if (here().depth > 0) syncSoon();
+
 window.addEventListener('popstate', () => {
   if (leaving !== undefined) return arrived();
   const now = here();

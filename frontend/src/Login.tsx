@@ -6,7 +6,7 @@ import { markAction } from './debug';
 import { DEMO_USERS } from './demo/users';
 import { IconAlert, IconEye, IconEyeOff, LogoMark } from './icons';
 import { errorText } from './messages';
-import { resetAddress } from './nav';
+import { onBackToTab, resetAddress } from './nav';
 
 // Login by typed name + PIN. The name is sent as typed: the server trims it, collapses
 // spaces, normalizes it and matches it case-insensitively, and answers with the canonical
@@ -20,7 +20,10 @@ export function Login({ onLogin, notice }: { onLogin: (s: Session) => void; noti
   const [retry, setRetry] = useState(false); // last failure was a network problem
   const inFlight = useRef(false); // synchronous guard against a double submit (Enter + click)
   const pinRef = useRef<HTMLInputElement>(null);
-  useEffect(resetAddress, []);
+  useEffect(() => {
+    resetAddress();
+    return onBackToTab(resetAddress); // Back does not bring the address of the one who left
+  }, []);
 
   // No auto-submit: the button is enabled only with exactly 6 digits.
   const canSubmit = !busy && name.trim().length > 0 && /^\d{6}$/.test(pin);

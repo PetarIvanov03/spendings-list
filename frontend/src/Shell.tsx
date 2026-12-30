@@ -11,7 +11,7 @@ import { ChangePinSheet } from './ChangePin';
 import { IS_DEMO } from './config';
 import { DemoBanner } from './Login';
 import { ListScreen } from './ListScreen';
-import { currentTab, goToTab, onBackToTab, type Tab } from './nav';
+import { currentTab, goToTab, onBackToTab, resetAddress, type Tab } from './nav';
 import { reportUrl } from './report';
 import { SettingsSheet } from './Settings';
 import { SummaryScreen } from './SummaryScreen';
@@ -79,6 +79,9 @@ export function Shell({ user, onLogout, onPinChanged }: {
   const showRef = useRef(show);
   showRef.current = show;
   useEffect(() => onBackToTab((t) => showRef.current(t)), []);
+  useEffect(() => {
+    if (tab !== chosen) resetAddress();
+  }, [tab, chosen]);
 
   const content = useRef<HTMLElement>(null);
   const peek = useScreens({
