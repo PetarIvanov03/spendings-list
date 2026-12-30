@@ -9,7 +9,7 @@
 ## Checked
 
 - [ ] Type check, build and demo build
-- [ ] 360, 375 (short), 390, 393 px and desktop from 960 px
+- [ ] 360, 375 (short), 390, 393 px tablet from 768 px and desktop from 1024 px
 - [ ] Offline and after closing and opening the installed app, if storage or `sw.js` changed
 - [ ] A new action or field is in `demo/backend.ts` too
 - [ ] `README.md`, and `RELEASE_NOTES.md` if the family will notice
