@@ -140,6 +140,7 @@ export function useScreens({ content, index, count, onStart, onArrive }: {
     let left = { index: -1, y: 0 }; // the screen that was just left, and how far down it was
     let touch: { x: number; y: number; from: number; thrown: number; pulling: boolean } | null = null;
     let speed = speedometer();
+    let watch: AbortController | null = null;
     const width = () => el.clientWidth;
     const exists = (d: number) => live.current.index + d >= 0 && live.current.index + d < live.current.count;
 
@@ -247,7 +248,22 @@ export function useScreens({ content, index, count, onStart, onArrive }: {
       }
       touch = { x, y, from: p, thrown, pulling: false };
       speed = speedometer();
+      follow(e.target as Element);
     };
+
+    // The finger may stand on a screen that goes away under it. What it does next is then told only
+    // to what it touched, not to `el`, and the screens would stay where they are.
+    function follow(target: Element) {
+      watch?.abort();
+      watch = new AbortController();
+      const { signal } = watch;
+      const gone = (then: (e: TouchEvent) => void) => (e: TouchEvent) => {
+        if (!el!.contains(target)) then(e);
+      };
+      target.addEventListener('touchmove', gone(move) as EventListener, { passive: false, signal });
+      target.addEventListener('touchend', gone(up) as EventListener, { signal });
+      target.addEventListener('touchcancel', gone(up) as EventListener, { signal });
+    }
 
     function mayPull(target: Element, x: number): boolean {
       if (x < EDGE || x > window.innerWidth - EDGE || target.closest(NOT_HERE)) return false;
@@ -305,6 +321,7 @@ export function useScreens({ content, index, count, onStart, onArrive }: {
     el.addEventListener('touchcancel', up);
     return () => {
       cancelAnimationFrame(frame);
+      watch?.abort();
       el.removeEventListener('touchstart', down);
       el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', up);
