@@ -1122,7 +1122,8 @@
   [data-look='new'] .overlay.closing .sheet { animation-name: slide-right; }
 }
 
-@media (min-width: 768px) and (pointer: coarse) {
+/* a finger is possible: also on a laptop with a touch screen, or a tablet with a pen */
+@media (min-width: 768px) and (any-pointer: coarse) {
   [data-look='new'] .list .rows .row { min-height: 44px; }
 }
 
