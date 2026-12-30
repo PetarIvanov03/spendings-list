@@ -610,7 +610,14 @@ input[type='color'] {
 }
 
 @media (max-width: 1023px) {
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
   .content {
+    flex: 1 0 auto; /* down to the end of the window: a finger can pull also under a short list */
     touch-action: pan-y pinch-zoom; /* sideways it is ours */
   }
 }
