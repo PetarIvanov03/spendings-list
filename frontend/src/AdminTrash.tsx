@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { call } from './api';
 import { ConfirmDialog, Empty, ErrorBox, Loading, Notice, Sheet } from './components';
-import { formatEur } from './format';
+import { dayLabel, formatEur } from './format';
 import { useOnline } from './online';
 import { useToast } from './toast';
 import type { TrashExpense } from './types';
@@ -56,7 +56,7 @@ export function AdminTrash() {
                 <span className="row-main">
                   <span className="row-item">{r.item}</span>
                   <span className="row-meta">
-                    <span>{r.date}</span>
+                    <span>{dayLabel(r.date)}</span>
                     <span>{r.category}</span>
                     <span>{r.user}</span>
                     <span>изтрит {deletedLabel(r.deletedAt)}</span>
@@ -73,7 +73,7 @@ export function AdminTrash() {
         <Sheet pinned title={open.item} onClose={() => setOpen(null)}>
           <div className="sheet-scroll">
             <p>
-              {formatEur(open.price)} · {open.category} · {open.user} · {open.date}
+              {formatEur(open.price)} · {open.category} · {open.user} · {dayLabel(open.date)}
             </p>
             <p className="error" role="alert">{error}</p>
             {!online && <p className="muted">Няма връзка — промените са изключени.</p>}

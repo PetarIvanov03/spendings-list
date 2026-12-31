@@ -40,10 +40,11 @@ On the login screen, tap one of the people. You can also type a name with **any 
 - **Scan a receipt** (on a phone): „Сканирай“ in the amount field reads the QR code of a Bulgarian fiscal receipt.
 - **Settings**: in the menu, pick a colour for the buttons, another for the background, and a shape.
 - **A month as a PDF**: in the summary, as `maria` (admin).
+- **On a phone**: pull the screens left and right, and any sheet down to close it.
 - **List**: filter by person, month, category or type. Tap a row to edit or delete it.
 - **Summary**: the month's total, by category, by person, and personal vs. family.
 - **Admin** (`maria`): rename, hide and reorder categories. Restore something you deleted from „Кошче“ (*trash*).
-- **Resize the window**: below 960 px it is the phone app, above it the desktop layout.
+- **Resize the window**: below 768 px it is the phone app, up to 1023 px the tablet layout, above it the desktop one with a side menu.
 
 ## 🔍 Demo vs. the real app
 

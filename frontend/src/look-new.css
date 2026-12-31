@@ -168,8 +168,12 @@
   place-items: center;
   width: calc(100% / var(--n));
   height: 30px;
-  transform: translateX(calc(var(--i) * 100%));
+  transform: translateX(calc((var(--i) + var(--p, 0)) * 100%)); /* --p: how far a finger has pulled (swipe.ts) */
   transition: transform var(--dur-slow) var(--spring);
+}
+
+[data-look='new'] .content[data-pulled] + .tabbar .tab-pill {
+  transition: none;
 }
 
 [data-look='new'] .tab-pill::before {
@@ -614,6 +618,11 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
+/* two rows on a phone: eight in one would be under 44px each */
+@media (max-width: 767px) {
+  .set-dots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .set-dots button {
   display: grid;
   place-items: center;
@@ -983,7 +992,7 @@
 [data-look='new'][data-shape='firm'] :is(.row-dot, .bar-track, .bar-fill) { border-radius: 2px; }
 
 /* the save button floats over the categories, with nothing behind it */
-@media (max-width: 959px) {
+@media (max-width: 767px) {
   [data-look='new'] .page.add {
     padding-top: 12px;
     padding-bottom: 78px; /* the save bar, less the space under the tab bar's padding */
@@ -1059,8 +1068,8 @@
   }
 }
 
-/* ---- desktop ---- */
-@media (min-width: 960px) {
+/* ---- wide screens ---- */
+@media (min-width: 768px) {
   [data-look='new'] .add-main .amount-field input {
     text-align: center;
   }
@@ -1078,8 +1087,14 @@
 
   [data-look='new'] .rows-head { padding-bottom: 6px; }
   [data-look='new'] .rows-head span:first-child { grid-column: 2; }
-  [data-look='new'] .list .rows .row { min-height: 46px; padding-block: var(--sp-1); }
-  [data-look='new'] .list .rows .row-dot { height: 24px; }
+  [data-look='new'] .list .rows .row { min-height: 36px; padding-block: 2px; font-size: var(--fs-sm); }
+  [data-look='new'] .list .rows .row-dot { height: 20px; }
+
+  /* the whole month is one panel; a day is a thin row in it with its sum */
+  [data-look='new'] .days { overflow: hidden; border: 1px solid var(--tint-line); border-radius: var(--radius-lg); background: var(--surface-1); box-shadow: var(--lift); }
+  [data-look='new'] .days .day { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  [data-look='new'] .days .day + .day { border-top: 1px solid var(--tint-line); }
+  [data-look='new'] .days .day-head { padding: 3px var(--sp-4); }
   [data-look='new'] .list .rows .row-meta { display: contents; }
   [data-look='new'] .list .rows .row-meta > *:not(:last-child)::after { content: none; }
   [data-look='new'] .list .rows .tag { grid-column: 3; font-size: var(--fs-sm); }
@@ -1098,11 +1113,34 @@
   [data-look='new'] .admin-grid .new-only { display: inline; }
 
   /* Add: the save button is in sight without scrolling, and stays there in a low window */
-  [data-look='new'] .page-title { padding-top: var(--sp-5); padding-bottom: var(--sp-2); }
   [data-look='new'] .page.add { padding-bottom: var(--sp-4); }
   [data-look='new'] .add-main { padding: var(--sp-3) var(--sp-5) 0; border-color: var(--tint-line); }
   [data-look='new'] .add-main .save-bar { position: sticky; bottom: 0; z-index: 2; margin-top: 0; padding: var(--sp-3) 0; background: var(--surface-1); }
-  [data-look='new'] .list-head { background: var(--page) fixed 0 0 / 100% 480px; border-color: transparent; } /* under a heading here, so it follows the window */
+  [data-look='new'] .list-head { row-gap: 0; margin-bottom: 0; border-color: transparent; }
+  [data-look='new'] .list-head:not(.stuck) { background: none; } /* the page itself, until the rows go under it */
   [data-look='new'] .sheet { animation-name: slide-left; }
   [data-look='new'] .overlay.closing .sheet { animation-name: slide-right; }
+}
+
+/* a finger is possible: also on a laptop with a touch screen, or a tablet with a pen */
+@media (min-width: 768px) and (any-pointer: coarse) {
+  [data-look='new'] .list .rows .row { min-height: 44px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-look='new'] .tab-pill { top: 6px; height: calc(var(--topbar-h) - 12px); }
+  [data-look='new'] .tab-pill::before { width: calc(100% - 4px); height: 100%; }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-look='new'] .rows-head,
+  [data-look='new'] .list .rows .row { grid-template-columns: 10px minmax(0, 1fr) 164px 76px 72px 92px; }
+
+  [data-look='new'] .list.solo .rows-head,
+  [data-look='new'] .list.solo .rows .row { grid-template-columns: 10px minmax(0, 1fr) 180px 84px 96px; }
+}
+
+@media (min-width: 1024px) {
+  [data-look='new'] .page-title { padding-top: var(--sp-5); padding-bottom: var(--sp-2); }
+  [data-look='new'] .list-head { background-position: 0 0; } /* no bar above it here */
 }

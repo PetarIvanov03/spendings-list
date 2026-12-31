@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { call } from './api';
 import { seesFamily, type Session } from './auth';
 import { useCategories } from './categories';
@@ -23,6 +23,25 @@ const KIND_OPTIONS: { value: Kind; label: string }[] = [
   { value: 'family', label: 'Само семейни' },
 ];
 
+// Marks the filters while the rows go under them: only then do they need a ground of their own.
+function useStuck() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const check = () => {
+      const el = ref.current;
+      el?.classList.toggle('stuck', el.getBoundingClientRect().top <= parseFloat(getComputedStyle(el).top) + 0.5);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+  return ref;
+}
+
 export function ListScreen({ user }: { user: Session['user'] }) {
   const family = seesFamily(user.role); // cosmetic: RLS decides which rows come back
   const toast = useToast();
@@ -37,6 +56,7 @@ export function ListScreen({ user }: { user: Session['user'] }) {
   const [deleting, setDeleting] = useState<Expense | null>(null);
   useEffect(() => clearFresh, []);
   const [notice, setNotice] = useState('');
+  const head = useStuck();
 
   const list = useFetch(
     () => call<Expense[]>('listExpenses', { month, ...(who ? { user: who } : {}) }),
@@ -140,7 +160,7 @@ export function ListScreen({ user }: { user: Session['user'] }) {
 
   return (
     <section className={family ? 'page list' : 'page list solo'}>
-      <div className="list-head">
+      <div className="list-head" ref={head}>
         {family ? (
           <div className="dd-row four">
             <Dropdown
@@ -200,7 +220,8 @@ export function ListScreen({ user }: { user: Session['user'] }) {
           <Empty hint="Добави първия разход от екрана „Добави“.">Няма разходи през този месец.</Empty>
         )
       ) : (
-        days.map((day) => (
+        <div className="days">
+        {days.map((day) => (
           <div key={day.date} className={day.rows.length === 1 ? 'day single' : 'day'}>
             <h3 className="day-head">
               <span>{dayLabel(day.date)}</span>
@@ -230,7 +251,8 @@ export function ListScreen({ user }: { user: Session['user'] }) {
               ))}
             </ul>
           </div>
-        ))
+        ))}
+        </div>
       )}
 
       {deleting && <DeleteExpense expense={deleting} onClose={() => setDeleting(null)} onDone={onDone} />}

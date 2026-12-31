@@ -7,7 +7,7 @@ Planning documents are kept outside this repo. If they are available in the sess
 
 ## Architecture
 
-- **Frontend**: static site on **GitHub Pages**. Vite + React + TypeScript, plain CSS (no UI kit). No router library: tab state in React state. Vite `base`: `/spendings-list/`.
+- **Frontend**: static site on **GitHub Pages**. Vite + React + TypeScript, plain CSS (no UI kit). No router library: `nav.ts` gives each screen an address (`#list`). Vite `base`: `/spendings-list/`.
 - **Backend**: **Supabase** (Postgres + Auth + Row Level Security). The browser talks to it directly with `@supabase/supabase-js` and the **publishable** key. There is no server code of our own: security is RLS.
 - **Legacy**: the old Google Apps Script backend was removed from the tree. It is available at the git tag `pre-supabase`.
 - The repo is **public**. Never commit a secret / `service_role` key, PINs or data exports. `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` live in `frontend/src/config.ts` (both safe to publish).
@@ -48,7 +48,7 @@ After `IDLE_TIMEOUT_MS` (config.ts, 10 min) without pointerdown/keydown/touchsta
 
 ### Scanning a receipt (`Scanner.tsx`, `receipt.ts`)
 
-"Сканирай" in the amount field (phones only, gone while there is an amount) opens the back camera and reads the QR code of a Bulgarian fiscal receipt: `fiscal memory*receipt number*YYYY-MM-DD*HH:MM:SS*total`. It fills **only the amount and the date**; saving stays a normal "Запази".
+"Сканирай" in the amount field (touch screens only, gone while there is an amount) opens the back camera and reads the QR code of a Bulgarian fiscal receipt: `fiscal memory*receipt number*YYYY-MM-DD*HH:MM:SS*total`. It fills **only the amount and the date**; saving stays a normal "Запази".
 
 - Everything happens on the phone, no picture is kept or sent. The reader is `qr` (exact version), loaded with a dynamic import at the first scan. `sw.js` precaches only what `index.html` names, so the first scan after a release needs the internet; without it the camera says so.
 - The camera stops when a code is found, on close and when the app goes to the background.
@@ -76,7 +76,10 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 ## Frontend
 
 - **Target viewport: 360 CSS px wide**, mobile-first, tap targets >= 44px, bottom tab bar. Check UI changes at 360, 375 (short, 375x667), 390 and 393 px; do not add rows to the Add screen.
-- **Desktop** (`@media (min-width: 960px)`, the last block of `styles.css`; `useDesktop()` in `useMediaQuery.ts` uses the same number): sidebar instead of top/bottom bars, page headings, Add as form card + side column (pending strip, this month's own expenses), List as table-like rows (same markup, `display: contents`), sheets as a right drawer, Summary and Admin in two columns. Phones are untouched by it. UI language **Bulgarian**; code, comments and identifiers in English. Currency EUR via `Intl.NumberFormat('bg-BG', ...)`.
+- **Wide screens** (the last blocks of `styles.css` and `look-new.css`). From 768px (`useWide()` in `useMediaQuery.ts` uses the same number): Add as form card + side column (pending strip, this month's own expenses), List as table-like rows (same markup, `display: contents`), sheets as a right drawer, Summary and Admin in two columns. 768 to 1023: the tab bar is laid over the top bar. From 1024: a sidebar instead of both bars, and page headings. In the new look the list is one panel with a thin row per day, rows of 36px (44px where a finger is possible: `any-pointer: coarse`). `useDesktop()` is wide **and** a mouse: only then a field takes the focus by itself. Phones are untouched by all this.
+- **Addresses and Back** (`nav.ts`): "Добави" has no hash, so `start_url` stays; the others are `#list`, `#summary`, `#admin`. Whatever opens over the screen calls `useBack` (inside `useExit`, and in `Dropdown.tsx`) and is one step in the history: Back closes the top one, then goes one screen back. Never call `history` directly: going back is asynchronous and `sync()` waits for it. The login screen clears the address, also after Back, and so does an address the role does not have.
+- **Pulled by a finger** (`swipe.ts`, touch only): a sheet goes down by its grip, its title or its body when scrolled to the top; the screens go left and right under 1024px. The neighbour is drawn only while it is pulled (`.screen.near`, `inert`). Silent places: 22px at both edges, fields, the save bar, what scrolls sideways. A quick second pull can start on the screen that is leaving: its events go only to what was touched, so `follow()` listens there.
+- UI language **Bulgarian**; code, comments and identifiers in English. Currency EUR via `Intl.NumberFormat('bg-BG', ...)`.
 - Roles in the UI (`auth.ts`): `admin`, `parent` (badge "родител"), `member`; `seesFamily(role)` = admin or parent. Parents see everyone's expenses, others' rows are read-only, no Admin tab. Filters for admin/parent in List: member, month, category (multi) as compact dropdowns (`Dropdown.tsx`, panel portaled and kept on screen); Summary uses the same dropdowns for month and scope.
 - Screens: Login, Add (price, item, date, "Мой | Семеен", category chips; instant save that sends in the background; in the new look its progress shows in the place of the templates, and only failed ones get the "pending" strip), List (month, type filter, "семеен" badge, edit, delete), Summary (month, total with personal/family split, per-category bars; admin: family or one person), Admin tab (admin only): **Категории** and **Кошче**. Own-PIN change in the menu.
 - **Design system** (visual only): tokens at the top of `styles.css` (light/dark via `<html data-theme>`), system fonts, inline SVG icons, no icon library, no CSS framework. `npm run contrast` checks WCAG AA for every token pair and category chip color; run it after changing a color. Skeleton loading states, `prefers-reduced-motion` respected.
@@ -84,7 +87,7 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 - **Motion in the new look:** everything opens and closes in about 0.4 s (`--soft`, `--dur-exit`, read by `exitMs()`); messages use `Fold` or take the place of the templates row, so nothing jumps. The colour tokens are registered with `@property` and flow at a change of theme or colour. No view transitions: they swallow taps. On the Add screen the parts slide in, not the page: a page with a transform takes the fixed save button with it. Titles stand inside their `.panel`. The shape "Твърда" (`firm`) runs from edge to edge on phones, without side borders.
 - **Stale-while-revalidate** (`cache.ts`, `useFetch.ts`): categories, the current month's list and last viewed list/summary are cached in memory and localStorage, scoped by user name, cleared on logout and `UNAUTHORIZED`. After a write the caches are marked stale, not dropped. PINs are never cached.
 - **PWA**: `manifest.webmanifest`, minimal `sw.js` that caches only the static app shell, never cross-origin or non-GET requests (so never Supabase calls); registered only in production as `sw.js?v=<build id>`.
-- Layout (`frontend/src`): `api.ts`, `supabase.ts`, `config.ts`, `auth.ts`, `look.ts`, `storage.ts`, `messages.ts`, `write.ts`, `bootstrap.ts`, `App.tsx`, `Shell.tsx`, screens (`Login`, `AddScreen`, `Scanner` + `receipt.ts`, `ListScreen` + `ExpenseSheet`, `SummaryScreen`, `AdminScreen` -> `AdminCategories`, `AdminTrash`, `Settings`), shared (`components.tsx`, `icons.tsx`, `PinPad.tsx`, `useFetch.ts`, `useMediaQuery.ts`, `categories.ts`, `fresh.ts`, `online.tsx`, `toast.tsx`, `format.ts`, `types.ts`), demo (`demo/backend.ts`, `demo/users.ts`).
+- Layout (`frontend/src`): `api.ts`, `supabase.ts`, `config.ts`, `auth.ts`, `look.ts`, `nav.ts`, `swipe.ts`, `storage.ts`, `messages.ts`, `write.ts`, `bootstrap.ts`, `App.tsx`, `Shell.tsx`, screens (`Login`, `AddScreen`, `Scanner` + `receipt.ts`, `ListScreen` + `ExpenseSheet`, `SummaryScreen`, `AdminScreen` -> `AdminCategories`, `AdminTrash`, `Settings`), shared (`components.tsx`, `icons.tsx`, `PinPad.tsx`, `useFetch.ts`, `useMediaQuery.ts`, `categories.ts`, `fresh.ts`, `online.tsx`, `toast.tsx`, `format.ts`, `types.ts`), demo (`demo/backend.ts`, `demo/users.ts`).
 - Dependencies stay minimal: React, Vite, TypeScript, `@supabase/supabase-js` and `qr` (exact versions). Ask before adding more.
 
 ## Demo build (`/spendings-list/demo/`)
@@ -104,7 +107,7 @@ Same code, made-up data, no database. `vite --mode demo` (`npm run build:demo` -
 GitHub Actions builds `frontend` (the app, then the demo into `dist/demo/`) and deploys to GitHub Pages on push to `main`. Supabase URL and publishable key are in `config.ts` (no secrets, no repository variables needed).
 
 - The number of a version (`2026.12.1`) is given by `.github/version.mjs` after a merge into `main` that changes `frontend/`, with a tag and a release.
-  Nobody types it, and that file is a copy, the same in all the apps: it is not changed here. `__VERSION__` goes only into the report link; the service worker keeps `__BUILD_ID__`.
+  Nobody types it, and that file is a copy, the same in all the apps: it is not changed here. `__VERSION__` goes into the report link and the last line of "Настройки"; the service worker keeps `__BUILD_ID__`.
 
 ## Branches
 
