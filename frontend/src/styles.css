@@ -584,6 +584,44 @@ input[type='color'] {
   font-weight: 600;
 }
 
+/* the screen that a finger is pulling in, beside the open one (swipe.ts) */
+.content {
+  position: relative;
+}
+
+.content[data-pulled] {
+  overflow-x: clip; /* not hidden: that would unstick the filters */
+}
+
+.screen.near {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* brought by a finger: it is already in its place */
+.content.still :is(.page, .add-side, .slot, form > *) {
+  animation: none !important;
+}
+
+.sheet-grip,
+.sheet-head {
+  touch-action: none; /* they are pulled down (swipe.ts) */
+}
+
+@media (max-width: 1023px) {
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .content {
+    flex: 1 0 auto; /* down to the end of the window: a finger can pull also under a short list */
+    touch-action: pan-y pinch-zoom; /* sideways it is ours */
+  }
+}
+
 /* =====================================================================
    Sheets and dialogs
    ===================================================================== */
@@ -1716,6 +1754,13 @@ a.menu-item {
   animation: pop-out var(--dur-base) var(--ease-in-out) forwards;
 }
 
+/* let go by a finger: down from there, not back up to where the other one ends */
+@media (max-width: 767px) {
+  .overlay.closing .sheet[style*='translateY'] {
+    animation-name: sheet-down;
+  }
+}
+
 .toast.leaving {
   animation: toast-out var(--dur-base) var(--ease-in-out) forwards;
 }
@@ -1730,6 +1775,12 @@ a.menu-item {
 @keyframes fade-out {
   to {
     opacity: 0;
+  }
+}
+
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
   }
 }
 
@@ -2175,7 +2226,8 @@ a.menu-item {
 }
 
 /* =====================================================================
-   Desktop (min-width 960px; useMediaQuery.ts uses the same number).
+   Wide screens (from 768px; useMediaQuery.ts uses the same number) and, after them, what differs
+   between a tablet (768 to 1023: tabs in the top bar) and a desktop (from 1024: a side menu):
    Same screens and components as on phones, laid out for a wide screen:
    a sidebar instead of the top and bottom bars, wider pages, side-by-side columns,
    sheets as a right-hand drawer. Nothing above this block changes for phones.
@@ -2186,121 +2238,20 @@ a.menu-item {
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   :root {
-    --sidebar-w: 248px;
     --page-max: 1120px;
+    --page-x: var(--sp-6);
   }
 
   .desktop-only {
     display: block;
   }
 
-  /* ---- shell: sidebar + main ---- */
-  .shell {
-    display: grid;
-    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    max-width: none;
-  }
-
-  .topbar,
-  .tabbar {
-    display: none;
-  }
-
-  .content {
-    padding-bottom: 0;
-  }
-
-  .sidebar {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-6);
-    height: 100vh;
-    height: 100dvh;
-    padding: var(--sp-6) var(--sp-4) var(--sp-4);
-    border-right: 1px solid var(--line);
-    background: var(--surface-1);
-  }
-
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    padding: 0 var(--sp-2);
-    font-size: var(--fs-lg);
-    font-weight: 800;
-  }
-
-  .side-nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-  }
-
-  .side-link {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    width: 100%;
-    min-height: 44px;
-    padding: 0 var(--sp-3);
-    color: var(--text-2);
-    text-align: left;
-  }
-
-  .side-link.on {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .side-link:hover:not(.on) {
-    background: var(--surface-2);
-  }
-
-  .sidebar-foot {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    margin-top: auto;
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--line);
-  }
-
-  .sidebar-user {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    min-width: 0;
-    padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  }
-
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    margin-right: var(--sp-1);
-    border-radius: 50%;
-    background: var(--surface-2);
-    color: var(--text-2);
-    font-weight: 800;
-  }
-
   /* ---- pages ---- */
-  .page-title {
-    display: block;
-    max-width: var(--page-max);
-    margin: 0 auto;
-    padding: var(--sp-8) var(--sp-10) var(--sp-4);
-  }
-
   .page {
     max-width: var(--page-max);
-    padding: var(--sp-2) var(--sp-10) var(--sp-10);
+    padding: var(--sp-4) var(--page-x) var(--sp-10);
   }
 
   /* sheets: a drawer on the right; confirm dialogs stay centred */
@@ -2342,14 +2293,8 @@ a.menu-item {
   }
 
   .toast-slot {
-    top: var(--sp-6);
     justify-content: flex-end;
     padding: 0 var(--sp-8);
-  }
-
-  .retrying {
-    top: var(--sp-4);
-    left: calc(50% + var(--sidebar-w) / 2);
   }
 
   /* ---- Add: form card on the left, pending + this month on the right ---- */
@@ -2376,7 +2321,7 @@ a.menu-item {
 
   .add-side {
     position: sticky;
-    top: var(--sp-6);
+    top: calc(var(--topbar-h) + var(--sp-4));
     grid-row: 1;
     grid-column: 2;
     display: flex;
@@ -2426,6 +2371,10 @@ a.menu-item {
     margin: 0;
   }
 
+  .add-side > .fold:not(.open) {
+    margin-bottom: calc(-1 * var(--sp-4)); /* nothing in it, so no gap after it */
+  }
+
   .recent-card {
     overflow: hidden;
   }
@@ -2464,14 +2413,13 @@ a.menu-item {
 
   /* ---- List: one toolbar row, table-like rows ---- */
   .list-head {
-    top: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2) var(--sp-6);
-    margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-10)) var(--sp-2);
-    padding: var(--sp-3) var(--sp-10) 0;
+    margin: calc(-1 * var(--sp-4)) calc(-1 * var(--page-x)) var(--sp-2);
+    padding: var(--sp-3) var(--page-x) 0;
     border-bottom: 1px solid var(--line);
   }
 
@@ -2600,6 +2548,201 @@ a.menu-item {
 
   .admin-grid .admin-pane {
     padding-top: 0;
+  }
+}
+
+/* ---- 768 to 1023: the tabs stand in the top bar, no side menu ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shell {
+    max-width: none;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content {
+    order: 1;
+    padding-bottom: 0;
+  }
+
+  .brand {
+    max-width: 168px;
+  }
+
+  /* laid over the top bar, which comes just before it */
+  .tabbar {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    left: auto;
+    align-self: center;
+    width: auto;
+    height: var(--topbar-h);
+    margin-top: calc(-1 * var(--topbar-h));
+    padding: 0;
+    transform: none;
+    border: 0;
+    background: none;
+  }
+
+  .tab {
+    flex: none;
+    flex-direction: row;
+    gap: 6px;
+    width: 104px;
+    min-height: var(--topbar-h);
+    font-size: var(--fs-sm);
+  }
+
+  .tab-icon {
+    width: 24px;
+  }
+}
+
+/* up to 1279 the table has about 700px, next to a side menu too */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .rows-head,
+  .list .rows .row {
+    grid-template-columns: minmax(0, 1fr) 164px 76px 72px 92px;
+    gap: 10px;
+  }
+
+  .list.solo .rows-head,
+  .list.solo .rows .row {
+    grid-template-columns: minmax(0, 1fr) 180px 84px 96px;
+  }
+
+  .dd-row.four .dd-trigger {
+    min-width: 110px; /* four of them and the total on one line */
+  }
+}
+
+/* ---- from 1024: the side menu ---- */
+@media (min-width: 1024px) {
+  :root {
+    --sidebar-w: 248px;
+    --page-x: var(--sp-10);
+  }
+
+  /* ---- shell: sidebar + main ---- */
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    max-width: none;
+  }
+
+  .topbar,
+  .tabbar {
+    display: none;
+  }
+
+  .content {
+    padding-bottom: 0;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--sp-6) var(--sp-4) var(--sp-4);
+    border-right: 1px solid var(--line);
+    background: var(--surface-1);
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: 0 var(--sp-2);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+  }
+
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--sp-3);
+    color: var(--text-2);
+    text-align: left;
+  }
+
+  .side-link.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .side-link:hover:not(.on) {
+    background: var(--surface-2);
+  }
+
+  .sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin-top: auto;
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-right: var(--sp-1);
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-weight: 800;
+  }
+
+  .page-title {
+    display: block;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: var(--sp-8) var(--sp-10) var(--sp-4);
+  }
+
+  .retrying {
+    top: var(--sp-4);
+    left: calc(50% + var(--sidebar-w) / 2);
+  }
+
+  .page {
+    padding-top: var(--sp-2);
+  }
+
+  .list-head {
+    top: 0;
+    margin-top: calc(-1 * var(--sp-2));
+  }
+
+  .toast-slot,
+  .add-side {
+    top: var(--sp-6);
   }
 }
 

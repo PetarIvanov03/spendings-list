@@ -158,7 +158,7 @@ export function SettingsSheet({ user, onClose }: { user: string; onClose: () => 
             {kind}
           </>
         )}
-        <p className="set-note">Важи само за теб и само на това устройство.</p>
+        <p className="set-note">Важи само за теб и само на това устройство.<br />Версия {__VERSION__}</p>
       </div>
     </Sheet>
   );

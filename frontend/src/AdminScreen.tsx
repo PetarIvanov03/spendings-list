@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { ChipRow } from './components';
 import { AdminCategories } from './AdminCategories';
 import { AdminTrash } from './AdminTrash';
-import { useDesktop } from './useMediaQuery';
+import { useWide } from './useMediaQuery';
 
 // Admin tab. Only shown to admins, but that is cosmetic: the server checks every call.
-// Phones: one section at a time. Desktop: both side by side.
+// Phones: one section at a time. Wide screens: both side by side.
 export function AdminScreen() {
   const [section, setSection] = useState<string | null>('categories');
-  const desktop = useDesktop();
-  if (desktop) {
+  const wide = useWide();
+  if (wide) {
     return (
       <section className="page admin-grid">
         <div>

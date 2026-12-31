@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { IconCheck, IconChevronDown } from './icons';
+import { useBack } from './nav';
 
 // Compact dropdowns for the filter rows. The panel is portaled to <body> and positioned with
 // fixed coordinates from the trigger, so it is never clipped by a scroller and is kept inside
@@ -31,6 +32,7 @@ function DropdownShell({ label, text, active, multi = false, children }: ShellPr
     setOpen(false);
     setLeaving(document.documentElement.dataset.look === 'new');
   };
+  useBack(open, close);
 
   useEffect(() => {
     if (!leaving) return;
