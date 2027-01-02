@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const BASE = process.env.BASE ?? 'http://localhost:8791/spendings-list/demo/';
+const BASE = process.env.BASE ?? 'http://localhost:8791/demo/';
 const OUT = new URL('../../docs/screenshots/', import.meta.url);
 const BROWSER =
   process.env.BROWSER ??
