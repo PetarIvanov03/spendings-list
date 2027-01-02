@@ -7,7 +7,7 @@
 **A phone-first expense tracker for a family of four.**<br />
 Add an expense in three taps, see where the month went at a glance.
 
-[![Try the demo](https://img.shields.io/badge/▶_try_the_demo-2456d6?style=for-the-badge)](https://petarivanov03.github.io/spendings-list/demo/)
+[![Try the demo](https://img.shields.io/badge/▶_try_the_demo-2456d6?style=for-the-badge)](https://spendings.ivanovp.site/demo/)
 &nbsp;
 [![Deploy](https://github.com/PetarIvanov03/spendings-list/actions/workflows/deploy.yml/badge.svg)](https://github.com/PetarIvanov03/spendings-list/actions/workflows/deploy.yml)
 
@@ -18,7 +18,7 @@ React &nbsp;·&nbsp; TypeScript &nbsp;·&nbsp; Vite &nbsp;·&nbsp; Supabase &nbs
 <br />
 
 > [!NOTE]
-> **Try the demo** (made-up data, one tap to log in): **https://petarivanov03.github.io/spendings-list/demo/**. The real app is for one family and its accounts are made by the admin.
+> **Try the demo** (made-up data, one tap to log in): **https://spendings.ivanovp.site/demo/**. The real app is for one family and its accounts are made by the admin.
 
 <p align="center">
   <picture>
