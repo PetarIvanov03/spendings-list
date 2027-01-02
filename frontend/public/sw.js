@@ -9,7 +9,7 @@
 const SCOPE = self.registration.scope; // e.g. https://spendings.ivanovp.site/
 const CACHE_PREFIX = SCOPE.endsWith('/demo/') ? 'demo-' : 'spend-';
 const CACHE = CACHE_PREFIX + (new URL(self.location.href).searchParams.get('v') || 'dev');
-const SHELL = ['', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/home-icon.png'].map(
+const SHELL = ['', 'manifest.webmanifest', 'icons/app-192.png', 'icons/app-512.png', 'icons/app-home.png'].map(
   (path) => new URL(path, SCOPE).href,
 );
 
