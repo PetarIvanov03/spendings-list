@@ -1,11 +1,10 @@
 {
-  "id": "/spendings-list/demo/",
   "name": "Разходи – демо",
   "short_name": "Демо Разходи",
   "description": "Демо на семейните разходи с измислени данни",
   "lang": "bg",
-  "start_url": "/spendings-list/demo/",
-  "scope": "/spendings-list/demo/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f6f3",
