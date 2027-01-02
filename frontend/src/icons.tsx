@@ -68,18 +68,22 @@ export const IconScan = (p: P) => (
 export const IconEdit = (p: P) => <Icon {...p}><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3" /></Icon>;
 export const IconKey = (p: P) => <Icon {...p}><path d="M15 3.5a5.5 5.5 0 1 1-1.5 10.8L11 17H8.5v2.5H6V22H3v-3l8.2-8.2A5.5 5.5 0 0 1 15 3.5zM16.5 8h.01" /></Icon>;
 
-// App mark: a euro sign in a rounded square (same drawing as the PWA icon).
+// App mark: a coin and a receipt, the drawing of the app icon. The coin takes the chosen colour.
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false">
-      <rect width="48" height="48" rx="11" fill="var(--accent)" />
+    <svg className="logo-mark" viewBox="0 0 128 128" width={size} height={size} aria-hidden="true" focusable="false">
+      <circle className="logo-coin" cx="53" cy="55" r="46" fill="var(--accent)" />
       <path
-        d="M31.5 17.2a9.2 9.2 0 1 0 0 13.6M13.5 21.2h14M13.5 26.8h14"
+        className="logo-sign"
+        d="M68 38.5a21.5 21.5 0 1 0 0 33M25 50h29M25 60.5h29"
         fill="none"
         stroke="var(--on-accent, #ffffff)"
-        strokeWidth="3.2"
+        strokeWidth="8"
         strokeLinecap="round"
       />
+      <path d="M74 66a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v56l-7.7-6-7.6 6-7.7-6-7.6 6-7.7-6-7.7 6z" fill="#b9c8db" />
+      <path d="M85 74h24M85 86h24" fill="none" stroke="#ffffff" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M85 99h13" fill="none" stroke="#ffd257" strokeWidth="6.5" strokeLinecap="round" />
     </svg>
   );
 }
