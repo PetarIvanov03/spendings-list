@@ -769,8 +769,8 @@
 }
 
 /* the app's mark follows the main colour too */
-[data-look='new'] :is(.brand, .sidebar-brand, .login-brand) svg rect { fill: var(--hue); }
-[data-look='new'] :is(.brand, .sidebar-brand, .login-brand) svg path { stroke: #ffffff; }
+[data-look='new'] .logo-coin { fill: var(--hue); }
+[data-look='new'] .logo-sign { stroke: #ffffff; }
 
 /* ---- panels: the title is the first line inside ---- */
 [data-look='new'] .panel,
