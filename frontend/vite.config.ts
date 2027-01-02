@@ -1,9 +1,9 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const REAL_URL = 'https://petarivanov03.github.io/spendings-list/';
+const REAL_URL = 'https://spendings.ivanovp.site/';
 
-// Demo page (`npm run build:demo`, served at /spendings-list/demo/): its own name, link preview
-// and install manifest (src/demo/public: orange "DEMO" icons, scope /spendings-list/demo/), so it
+// Demo page (`npm run build:demo`, served at demo/ beside the app): its own name, link preview
+// and install manifest (src/demo/public: orange "DEMO" icons, scope demo/), so it
 // installs as a separate app and never opens or replaces the real one.
 function demoHtml(): Plugin {
   return {
@@ -19,9 +19,9 @@ function demoHtml(): Plugin {
   };
 }
 
-// base = repo name, because GitHub Pages serves the site under /spendings-list/.
+// Relative, so that the same build works at the own address and under /spendings-list/ on github.io.
 export default defineConfig(({ mode }) => ({
-  base: mode === 'demo' ? '/spendings-list/demo/' : '/spendings-list/',
+  base: './',
   // Demo: the same app with src/supabase.ts replaced by src/demo/backend.ts (made-up data in
   // memory, no network). Only src/api.ts and src/App.tsx import './supabase'.
   resolve: mode === 'demo' ? { alias: [{ find: /^\.\/supabase$/, replacement: '/src/demo/backend.ts' }] } : {},

@@ -18,11 +18,11 @@ createRoot(document.getElementById('root')!).render(
 
 // Service worker: production only. When a new build takes over, reload once so nobody
 // stays on an old version (skipped on the very first visit, when there is nothing to replace).
-// The demo (base /spendings-list/demo/) registers the app's sw.js one level up with its own,
+// The demo (at demo/) registers the app's sw.js one level up with its own,
 // narrower scope: a separate installable app with a separate cache (see sw.js).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const base = import.meta.env.BASE_URL;
-  const script = IS_DEMO ? base.replace(/demo\/$/, '') : base;
+  const script = IS_DEMO ? '../' : base;
   const hadController = navigator.serviceWorker.controller !== null;
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
