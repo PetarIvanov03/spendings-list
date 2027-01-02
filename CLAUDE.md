@@ -7,7 +7,7 @@ Planning documents are kept outside this repo. If they are available in the sess
 
 ## Architecture
 
-- **Frontend**: static site on **GitHub Pages**. Vite + React + TypeScript, plain CSS (no UI kit). No router library: `nav.ts` gives each screen an address (`#list`). Vite `base`: `/spendings-list/`.
+- **Frontend**: static site on **GitHub Pages**. Vite + React + TypeScript, plain CSS (no UI kit). No router library: `nav.ts` gives each screen an address (`#list`). The address is `spendings.ivanovp.site` (Settings > Pages); the old `petarivanov03.github.io/spendings-list` leads there. Vite `base` and the manifests are relative, so the build works at any address.
 - **Backend**: **Supabase** (Postgres + Auth + Row Level Security). The browser talks to it directly with `@supabase/supabase-js` and the **publishable** key. There is no server code of our own: security is RLS.
 - **Legacy**: the old Google Apps Script backend was removed from the tree. It is available at the git tag `pre-supabase`.
 - The repo is **public**. Never commit a secret / `service_role` key, PINs or data exports. `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` live in `frontend/src/config.ts` (both safe to publish).
@@ -90,14 +90,14 @@ When a new expense is first saved on the Add screen, `crypto.randomUUID()` is ge
 - Layout (`frontend/src`): `api.ts`, `supabase.ts`, `config.ts`, `auth.ts`, `look.ts`, `nav.ts`, `swipe.ts`, `storage.ts`, `messages.ts`, `write.ts`, `bootstrap.ts`, `App.tsx`, `Shell.tsx`, screens (`Login`, `AddScreen`, `Scanner` + `receipt.ts`, `ListScreen` + `ExpenseSheet`, `SummaryScreen`, `AdminScreen` -> `AdminCategories`, `AdminTrash`, `Settings`), shared (`components.tsx`, `icons.tsx`, `PinPad.tsx`, `useFetch.ts`, `useMediaQuery.ts`, `categories.ts`, `fresh.ts`, `online.tsx`, `toast.tsx`, `format.ts`, `types.ts`), demo (`demo/backend.ts`, `demo/users.ts`).
 - Dependencies stay minimal: React, Vite, TypeScript, `@supabase/supabase-js` and `qr` (exact versions). Ask before adding more.
 
-## Demo build (`/spendings-list/demo/`)
+## Demo build (`/demo/`)
 
 Same code, made-up data, no database. `vite --mode demo` (`npm run build:demo` -> `dist/demo`, `npm run dev:demo`) aliases `./supabase` to `src/demo/backend.ts`; `IS_DEMO` (config.ts) switches the few demo-only bits.
 
 - `demo/backend.ts` mirrors `supabase.ts`: same actions, payloads, results and error codes, and the same role rules as RLS (member own rows, parent reads all but edits own, admin all + trash + categories). **Any new action or field in `supabase.ts` goes into `demo/backend.ts` too**, or the demo breaks.
 - Data: seeded generator, about 3 months back from today and at least 5 expenses per person this month, kept in memory (a reload starts over, so `demo/backend.ts` also drops the cached lists). Demo people are in `demo/users.ts` (`maria` admin, `georgi`/`elena` parents, `niki` member); any 6-digit PIN. Only made-up names and amounts: the repo is public.
-- Isolation from the real app (same origin, petarivanov03.github.io): storage prefix `spend-demo:` instead of `spend:`. The demo bundle must not contain the Supabase client: after a build, `dist/demo/assets/*.js` must not mention `supabase.co`.
-- The demo is its own PWA: `publicDir` in demo mode is `src/demo/public` (manifest with `id`/`scope`/`start_url` `/spendings-list/demo/`, orange "DEMO" icons; no `sw.js` there). `main.tsx` registers the app's `/spendings-list/sw.js` with scope `/spendings-list/demo/`; `sw.js` picks its cache prefix from the scope (`demo-` vs `spend-`) and deletes only its own old caches. Never give both the same prefix: each would wipe the other's cache on update. The root `sw.js` also skips `/demo/` requests.
+- Isolation from the real app (same origin): storage prefix `spend-demo:` instead of `spend:`. The demo bundle must not contain the Supabase client: after a build, `dist/demo/assets/*.js` must not mention `supabase.co`.
+- The demo is its own PWA: `publicDir` in demo mode is `src/demo/public` (manifest with relative `scope` and `start_url` and no `id`, so that it is not taken for the app, orange "DEMO" icons; no `sw.js` there). `main.tsx` registers the app's `sw.js`, one level up, with the scope `/demo/`; `sw.js` picks its cache prefix from the scope (`demo-` vs `spend-`) and deletes only its own old caches. Never give both the same prefix: each would wipe the other's cache on update. The root `sw.js` also skips `/demo/` requests.
 - Demo-only UI: `DemoBanner` (Login and Shell) and the one-tap role buttons on Login.
 - The demo is never offline: ask `isOnline()` / `useOnline()` (online.tsx), not `navigator.onLine`.
 - `RELEASE_NOTES.md` is only about the real app; the demo is never mentioned there.

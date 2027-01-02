@@ -27,7 +27,9 @@ if (!BROWSER) throw new Error('No Chrome or Edge found: set BROWSER=<path>');
 
 const PORT = 9333;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'spend-shots-'));
-const browser = spawn(BROWSER, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const flags = ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars'];
+if (process.getuid?.() === 0) flags.push('--no-sandbox');
+const browser = spawn(BROWSER, [...flags, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let targets;

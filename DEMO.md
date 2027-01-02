@@ -4,7 +4,7 @@
 
 # Разходи · Demo
 
-### [▶&nbsp; Open the demo](https://petarivanov03.github.io/spendings-list/demo/)
+### [▶&nbsp; Open the demo](https://spendings.ivanovp.site/demo/)
 
 Made-up data &nbsp;·&nbsp; nothing is saved &nbsp;·&nbsp; no account needed
 
@@ -60,7 +60,7 @@ On the login screen, tap one of the people. You can also type a name with **any 
 
 ## 🛠️ How it works
 
-The demo is a second build of the same source, published next to the app at `/spendings-list/demo/`.
+The demo is a second build of the same source, published next to the app at `/demo/`.
 
 ```bash
 cd frontend
@@ -71,5 +71,5 @@ npm run build:demo    # -> dist/demo (the deploy workflow runs it)
 - **One swap.** `vite --mode demo` replaces `src/supabase.ts` with [`src/demo/backend.ts`](frontend/src/demo/backend.ts). It answers the same requests from memory, with the same role rules as the database. No screen knows the difference.
 - **No database code.** The demo bundle does not include the Supabase client.
 - **Kept apart from the real app.** Both are served from the same domain, so the demo stores its data under its own prefix (`spend-demo:`).
-- **Its own installable app.** The demo has its own manifest and icons ([`src/demo/public/`](frontend/src/demo/public/)), scoped to `/spendings-list/demo/`. Phones and browsers treat it as a separate app, so both can be installed side by side. It registers the app's `sw.js` with that narrower scope, and the worker keeps a separate cache per scope (`demo-…` / `spend-…`), so neither ever deletes the other's.
+- **Its own installable app.** The demo has its own manifest and icons ([`src/demo/public/`](frontend/src/demo/public/)), scoped to `/demo/`. Phones and browsers treat it as a separate app, so both can be installed side by side. It registers the app's `sw.js` with that narrower scope, and the worker keeps a separate cache per scope (`demo-…` / `spend-…`), so neither ever deletes the other's.
 - **Made-up data only.** The people and the data are generated in [`src/demo/`](frontend/src/demo/). Nothing real ever goes in there, because the repo is public.
